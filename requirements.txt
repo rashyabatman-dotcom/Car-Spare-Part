@@ -1,0 +1,41 @@
+# ============================================================
+# CAR SPARE PARTS E-COMMERCE - REQUIREMENTS
+# ============================================================
+# This file lists all Python packages needed to run the application.
+# To install all dependencies, run: pip install -r requirements.txt
+# ============================================================
+
+# Flask - The main web framework we're using
+# Flask is lightweight and beginner-friendly for building web applications
+Flask==3.0.0
+
+# Flask-SQLAlchemy - Database toolkit for Flask
+# This allows us to interact with databases using Python objects instead of SQL
+Flask-SQLAlchemy==3.1.1
+
+# Flask-Login - User session management
+# Handles user login, logout, and "remember me" functionality
+Flask-Login==0.6.3
+
+# Flask-WTF - Form handling and validation
+# Makes it easy to create and validate HTML forms securely
+Flask-WTF==1.2.1
+
+# Werkzeug - Utility library (includes password hashing)
+# Used for securely storing user passwords
+Werkzeug==3.0.1
+
+# email-validator - Validates email addresses
+# Ensures users enter valid email formats
+email-validator==2.1.0
+
+# Pillow - Image processing library
+# Used for handling product images
+Pillow>=10.4.0
+
+# python-dotenv - Environment variable management
+# Keeps sensitive configuration (like secret keys) separate from code
+python-dotenv==1.0.0
+
+# Gunicorn - Production WSGI server
+gunicorn>=22.0.0
