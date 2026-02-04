@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Sellers - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Sellers</h1>
+            <p class="text-muted">Manage and verify seller accounts</p>
+        </div>
+        
+        <div class="card" style="padding: var(--space-xl);">
+            {% if sellers %}
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Business Name</th>
+                            <th>Owner</th>
+                            <th>Location</th>
+                            <th>Verified</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for seller in sellers %}
+                        <tr>
+                            <td><strong>{{ seller.business_name }}</strong></td>
+                            <td>{{ seller.user.full_name if seller.user else '-' }}</td>
+                            <td>{{ seller.business_city or '-' }}, {{ seller.business_country or '-' }}</td>
+                            <td>
+                                {% if seller.is_verified %}
+                                <span class="badge badge-success">
+                                    <i class="fas fa-check"></i> Verified
+                                </span>
+                                {% else %}
+                                <span class="badge badge-warning">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if seller.is_active %}
+                                <span class="badge badge-success">Active</span>
+                                {% else %}
+                                <span class="badge badge-outline">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('admin_verify_seller', seller_id=seller.id) }}" 
+                                   class="btn btn-ghost btn-sm">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center" style="padding: var(--space-xxl);">
+                <i class="fas fa-store fa-3x text-muted" style="margin-bottom: var(--space-lg);"></i>
+                <p class="text-muted">No sellers registered yet</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div style="margin-top: var(--space-lg);">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

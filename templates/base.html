@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+{% raw %}
+<!--
+============================================================
+BASE TEMPLATE - CAR SPARE PARTS E-COMMERCE
+============================================================
+
+This is the base template that all other templates extend.
+It contains the common HTML structure (head, navigation, footer)
+that appears on every page.
+
+Jinja2 Template Syntax for Beginners:
+- {% %} : Control statements (if, for, block, extends)
+- {{ }} : Output variables
+- {# #} : Comments (not rendered in HTML)
+- {% block name %}{% endblock %} : Defines replaceable sections
+
+To extend this template:
+{% extends 'base.html' %}
+{% block content %}Your page content here{% endblock %}
+============================================================
+-->
+{% endraw %}
+<html lang="en">
+
+<head>
+    <!-- Meta tags for character encoding and responsive design -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Page title - can be overridden in child templates -->
+    <title>{% block title %}{{ app_name }}{% endblock %}</title>
+
+    <!-- Google Fonts - Using distinctive fonts for modern aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Additional styles block for child templates -->
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- 
+    ============================================================
+    NAVIGATION BAR
+    ============================================================
+    -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <!-- Logo/Brand -->
+            <a href="{{ url_for('index') }}" class="navbar-brand">
+                <i class="fas fa-car"></i>
+                <span>{{ app_name }}</span>
+            </a>
+
+            <!-- Mobile menu toggle -->
+            <button class="navbar-toggle" id="navbarToggle" aria-label="Toggle navigation">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <!-- Navigation links -->
+            <div class="navbar-menu" id="navbarMenu">
+                <!-- Search bar in navbar -->
+                <form class="navbar-search" action="{{ url_for('search') }}" method="GET">
+                    <input type="text" name="keywords" placeholder="Search parts..."
+                        value="{{ request.args.get('keywords', '') }}">
+                    <button type="submit" aria-label="Search">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+
+                <!-- Main navigation links -->
+                <ul class="navbar-nav">
+                    <!-- Categories dropdown -->
+                    <li class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle">
+                            <i class="fas fa-th-large"></i> Categories
+                        </a>
+                        <ul class="dropdown-menu">
+                            {% for category in categories %}
+                            <li>
+                                <a href="{{ url_for('category', slug=category.slug) }}">
+                                    {{ category.name }}
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+
+                    <!-- Brands dropdown -->
+                    <li class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle">
+                            <i class="fas fa-car-side"></i> Brands
+                        </a>
+                        <ul class="dropdown-menu">
+                            {% for brand in car_brands %}
+                            <li>
+                                <a href="{{ url_for('search', car_brand=brand.id) }}">
+                                    {{ brand.name }}
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{{ url_for('track_order') }}" class="nav-link">
+                            <i class="fas fa-truck"></i> Track Order
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Right side navigation (user actions) -->
+                <ul class="navbar-actions">
+                    {% if current_user.is_authenticated %}
+                    <!-- Cart -->
+                    <li class="nav-item">
+                        <a href="{{ url_for('cart') }}" class="nav-link cart-link">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-badge" id="cartCount">{{ cart_count }}</span>
+                        </a>
+                    </li>
+
+                    <!-- User dropdown -->
+                    <li class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle user-toggle">
+                            <i class="fas fa-user-circle"></i>
+                            <span>{{ current_user.first_name }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-right">
+                            <li><a href="{{ url_for('account') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                            </li>
+                            <li><a href="{{ url_for('order_history') }}"><i class="fas fa-history"></i> Orders</a></li>
+                            <li><a href="{{ url_for('wishlist') }}"><i class="fas fa-heart"></i> Wishlist</a></li>
+                            <li><a href="{{ url_for('edit_preferences') }}"><i class="fas fa-sliders-h"></i>
+                                    Preferences</a></li>
+
+                            {% if current_user.is_seller() %}
+                            <li class="dropdown-divider"></li>
+                            <li><a href="{{ url_for('seller_dashboard') }}"><i class="fas fa-store"></i> Seller
+                                    Dashboard</a></li>
+                            {% else %}
+                            <li><a href="{{ url_for('become_seller') }}"><i class="fas fa-store"></i> Become a
+                                    Seller</a></li>
+                            {% endif %}
+
+                            {% if current_user.is_admin() %}
+                            <li class="dropdown-divider"></li>
+                            <li><a href="{{ url_for('admin_dashboard') }}"><i class="fas fa-cog"></i> Admin Panel</a>
+                            </li>
+                            {% endif %}
+
+                            <li class="dropdown-divider"></li>
+                            <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a href="{{ url_for('login') }}" class="nav-link">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">
+                            Sign Up
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 
+    ============================================================
+    FLASH MESSAGES
+    ============================================================
+    Flash messages display one-time notifications to users
+    (success messages, errors, etc.)
+    -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible">
+            <span>{{ message }}</span>
+            <button type="button" class="alert-close" aria-label="Close">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- 
+    ============================================================
+    MAIN CONTENT
+    ============================================================
+    This is where child templates insert their content
+    -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- 
+    ============================================================
+    FOOTER
+    ============================================================
+    -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <!-- Company info -->
+                <div class="footer-section">
+                    <h4><i class="fas fa-car"></i> {{ app_name }}</h4>
+                    <p>Your trusted source for quality car spare parts. We connect buyers with verified sellers for old
+                        and classic car components.</p>
+                    <div class="social-links">
+                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <!-- Quick links -->
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="{{ url_for('search') }}">Browse Parts</a></li>
+                        <li><a href="{{ url_for('become_seller') }}">Become a Seller</a></li>
+                        <li><a href="{{ url_for('track_order') }}">Track Order</a></li>
+                        <li><a href="{{ url_for('about') }}">About Us</a></li>
+                    </ul>
+                </div>
+
+                <!-- Customer service -->
+                <div class="footer-section">
+                    <h4>Customer Service</h4>
+                    <ul>
+                        <li><a href="{{ url_for('contact') }}">Contact Us</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Shipping Info</a></li>
+                        <li><a href="#">Returns Policy</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal -->
+                <div class="footer-section">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="{{ url_for('terms') }}">Terms of Service</a></li>
+                        <li><a href="{{ url_for('privacy') }}">Privacy Policy</a></li>
+                        <li><a href="#">Seller Agreement</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Copyright -->
+            <div class="footer-bottom">
+                <p>&copy; {{ current_year }} {{ app_name }}. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Main JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <!-- Additional scripts block for child templates -->
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

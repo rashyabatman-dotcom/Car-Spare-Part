@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="padding: var(--space-3xl) 0;">
+    <div class="container container-lg">
+        <div class="text-center" style="margin-bottom: var(--space-3xl);">
+            <h1>About {{ app_name }}</h1>
+            <p class="text-muted" style="max-width: 600px; margin: 0 auto;">
+                Your trusted marketplace for quality car spare parts
+            </p>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3xl); align-items: center; margin-bottom: var(--space-3xl);">
+            <div>
+                <h2>Our Mission</h2>
+                <p>
+                    {{ app_name }} was founded with a simple mission: to make finding quality spare parts 
+                    for old and classic cars easy, reliable, and affordable.
+                </p>
+                <p>
+                    We understand the frustration of spending hours searching multiple websites for a 
+                    specific part, only to find unreliable sellers or overpriced components. That's why 
+                    we created a centralized platform that connects car enthusiasts with verified sellers.
+                </p>
+            </div>
+            <div style="background: var(--color-bg); border-radius: var(--border-radius-xl); padding: var(--space-3xl); text-align: center;">
+                <i class="fas fa-car" style="font-size: 6rem; color: var(--color-primary); margin-bottom: var(--space-lg);"></i>
+                <h3>Passion for Cars</h3>
+                <p class="text-muted">Built by car enthusiasts, for car enthusiasts</p>
+            </div>
+        </div>
+        
+        <div style="background: var(--color-primary-gradient); color: white; border-radius: var(--border-radius-xl); padding: var(--space-3xl); margin-bottom: var(--space-3xl);">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-xl); text-align: center;">
+                <div>
+                    <div style="font-size: var(--font-size-4xl); font-weight: 700;">10K+</div>
+                    <div style="opacity: 0.9;">Parts Listed</div>
+                </div>
+                <div>
+                    <div style="font-size: var(--font-size-4xl); font-weight: 700;">500+</div>
+                    <div style="opacity: 0.9;">Verified Sellers</div>
+                </div>
+                <div>
+                    <div style="font-size: var(--font-size-4xl); font-weight: 700;">50K+</div>
+                    <div style="opacity: 0.9;">Happy Customers</div>
+                </div>
+                <div>
+                    <div style="font-size: var(--font-size-4xl); font-weight: 700;">100+</div>
+                    <div style="opacity: 0.9;">Car Brands</div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="margin-bottom: var(--space-3xl);">
+            <h2 class="text-center" style="margin-bottom: var(--space-2xl);">Why Choose Us?</h2>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xl);">
+                <div class="card" style="padding: var(--space-xl); text-align: center;">
+                    <i class="fas fa-shield-alt" style="font-size: 3rem; color: var(--color-success); margin-bottom: var(--space-md);"></i>
+                    <h4>Verified Sellers</h4>
+                    <p class="text-muted">Every seller is verified with trust badges showing their reliability</p>
+                </div>
+                <div class="card" style="padding: var(--space-xl); text-align: center;">
+                    <i class="fas fa-search" style="font-size: 3rem; color: var(--color-accent); margin-bottom: var(--space-md);"></i>
+                    <h4>Smart Search</h4>
+                    <p class="text-muted">Find parts by brand, model, year, and part number instantly</p>
+                </div>
+                <div class="card" style="padding: var(--space-xl); text-align: center;">
+                    <i class="fas fa-lock" style="font-size: 3rem; color: var(--color-primary); margin-bottom: var(--space-md);"></i>
+                    <h4>Secure Payments</h4>
+                    <p class="text-muted">Multiple payment options with buyer protection</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center">
+            <h2 style="margin-bottom: var(--space-lg);">Ready to Find Your Part?</h2>
+            <div style="display: flex; gap: var(--space-md); justify-content: center;">
+                <a href="{{ url_for('search') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-search"></i> Browse Parts
+                </a>
+                <a href="{{ url_for('contact') }}" class="btn btn-outline btn-lg">
+                    <i class="fas fa-envelope"></i> Contact Us
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

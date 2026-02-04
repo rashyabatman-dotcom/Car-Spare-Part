@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}My Wishlist - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container">
+        <div style="margin-bottom: var(--space-xl);">
+            <h1>My Wishlist</h1>
+            <p class="text-muted">Parts you've saved for later</p>
+        </div>
+        
+        {% if parts %}
+        <div class="products-grid">
+            {% for part in parts %}
+                {% include 'components/product_card.html' %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="background: var(--color-surface); border-radius: var(--border-radius-lg);">
+            <i class="fas fa-heart"></i>
+            <h3>Your Wishlist is Empty</h3>
+            <p>Save parts you like by clicking the heart icon!</p>
+            <a href="{{ url_for('search') }}" class="btn btn-primary">Browse Parts</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

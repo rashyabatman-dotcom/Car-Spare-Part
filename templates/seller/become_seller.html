@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Become a Seller - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="padding: var(--space-3xl) 0;">
+    <div class="container container-md">
+        <div class="text-center" style="margin-bottom: var(--space-2xl);">
+            <i class="fas fa-store" style="font-size: 4rem; color: var(--color-primary); margin-bottom: var(--space-lg);"></i>
+            <h1>Become a Seller</h1>
+            <p class="text-muted">Start selling your spare parts to thousands of car enthusiasts</p>
+        </div>
+        
+        <div class="card" style="padding: var(--space-xl);">
+            <form method="POST" action="{{ url_for('become_seller') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-building"></i> Business Information
+                </h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Business Name <span class="required">*</span></label>
+                    <input type="text" name="business_name" class="form-control" 
+                           value="{{ form.business_name.data or '' }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Business Description</label>
+                    <textarea name="business_description" class="form-control" rows="3"
+                              placeholder="Tell customers about your business...">{{ form.business_description.data or '' }}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Business License Number (Optional)</label>
+                    <input type="text" name="business_license" class="form-control" 
+                           value="{{ form.business_license.data or '' }}">
+                </div>
+                
+                <hr style="margin: var(--space-xl) 0; border: none; border-top: 1px solid var(--border-color);">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-map-marker-alt"></i> Location
+                </h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Business Address <span class="required">*</span></label>
+                    <input type="text" name="business_address" class="form-control" 
+                           value="{{ form.business_address.data or '' }}" required>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                    <div class="form-group">
+                        <label class="form-label">City <span class="required">*</span></label>
+                        <input type="text" name="business_city" class="form-control" 
+                               value="{{ form.business_city.data or '' }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Country <span class="required">*</span></label>
+                        <select name="business_country" class="form-control" required>
+                            {% for code, name in form.business_country.choices %}
+                                <option value="{{ code }}" {{ 'selected' if form.business_country.data == code else '' }}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <hr style="margin: var(--space-xl) 0; border: none; border-top: 1px solid var(--border-color);">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-phone"></i> Contact Information
+                </h3>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                    <div class="form-group">
+                        <label class="form-label">Business Phone <span class="required">*</span></label>
+                        <input type="tel" name="business_phone" class="form-control" 
+                               value="{{ form.business_phone.data or '' }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Business Email <span class="required">*</span></label>
+                        <input type="email" name="business_email" class="form-control" 
+                               value="{{ form.business_email.data or '' }}" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Website (Optional)</label>
+                    <input type="url" name="website" class="form-control" 
+                           value="{{ form.website.data or '' }}" placeholder="https://...">
+                </div>
+                
+                <hr style="margin: var(--space-xl) 0; border: none; border-top: 1px solid var(--border-color);">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-truck"></i> Shipping Options
+                </h3>
+                
+                <div class="form-check">
+                    <input type="checkbox" name="offers_fast_shipping" id="offers_fast_shipping" class="form-check-input"
+                           {{ 'checked' if form.offers_fast_shipping.data else '' }}>
+                    <label for="offers_fast_shipping" class="form-check-label">
+                        I offer Express/Fast Shipping
+                    </label>
+                </div>
+                
+                <div class="form-check">
+                    <input type="checkbox" name="offers_cod" id="offers_cod" class="form-check-input"
+                           {{ 'checked' if form.offers_cod.data else '' }}>
+                    <label for="offers_cod" class="form-check-label">
+                        I offer Cash on Delivery (COD)
+                    </label>
+                </div>
+                
+                <div class="form-group" style="margin-top: var(--space-md);">
+                    <label class="form-label">Countries You Ship To</label>
+                    <textarea name="shipping_countries" class="form-control" rows="2"
+                              placeholder="Enter countries separated by commas...">{{ form.shipping_countries.data or '' }}</textarea>
+                </div>
+                
+                <hr style="margin: var(--space-xl) 0; border: none; border-top: 1px solid var(--border-color);">
+                
+                <div class="form-check" style="background: var(--color-bg); padding: var(--space-md); border-radius: var(--border-radius);">
+                    <input type="checkbox" name="agree_seller_terms" id="agree_seller_terms" class="form-check-input" required>
+                    <label for="agree_seller_terms" class="form-check-label">
+                        I agree to the <a href="{{ url_for('terms') }}" target="_blank">Seller Terms and Conditions</a>
+                        and understand my responsibilities as a seller.
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top: var(--space-xl);">
+                    <i class="fas fa-store"></i> Register as Seller
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

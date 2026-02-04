@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ seller.business_name }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="padding: var(--space-xl) 0;">
+    <div class="container">
+        <!-- Seller Header -->
+        <div class="card" style="padding: var(--space-xl); margin-bottom: var(--space-xl);">
+            <div style="display: flex; gap: var(--space-xl);">
+                <div style="width: 100px; height: 100px; background: var(--color-bg); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: var(--color-primary);">
+                    <i class="fas fa-store"></i>
+                </div>
+                <div style="flex: 1;">
+                    <div style="display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-sm);">
+                        <h1 style="margin: 0;">{{ seller.business_name }}</h1>
+                        {% if seller.is_verified %}
+                            <span class="badge badge-success"><i class="fas fa-check-circle"></i> Verified</span>
+                        {% endif %}
+                        {% if seller.verification_badge %}
+                            <span class="badge badge-{{ seller.verification_badge }}">{{ seller.verification_badge|title }} Seller</span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if seller.average_rating > 0 %}
+                    <div style="display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md);">
+                        <div style="color: var(--color-warning);">
+                            {% for i in range(5) %}
+                                {% if i < seller.average_rating|int %}
+                                    <i class="fas fa-star"></i>
+                                {% else %}
+                                    <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span>{{ "%.1f"|format(seller.average_rating) }}</span>
+                        <span class="text-muted">({{ seller.total_reviews }} reviews)</span>
+                        <span class="text-muted">•</span>
+                        <span class="text-muted">{{ seller.total_sales }} sales</span>
+                    </div>
+                    {% endif %}
+                    
+                    <p class="text-muted" style="margin-bottom: var(--space-md);">
+                        <i class="fas fa-map-marker-alt"></i> {{ seller.business_city }}, {{ seller.business_country }}
+                        {% if seller.user.created_at %}
+                        <span style="margin-left: var(--space-md);">
+                            <i class="fas fa-calendar"></i> Member since {{ seller.user.created_at.strftime('%B %Y') }}
+                        </span>
+                        {% endif %}
+                    </p>
+                    
+                    <div style="display: flex; gap: var(--space-sm);">
+                        {% if seller.offers_fast_shipping %}
+                            <span class="badge badge-info"><i class="fas fa-shipping-fast"></i> Fast Shipping</span>
+                        {% endif %}
+                        {% if seller.offers_cod %}
+                            <span class="badge badge-success"><i class="fas fa-money-bill-wave"></i> COD Available</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            {% if seller.business_description %}
+            <div style="margin-top: var(--space-xl); padding-top: var(--space-xl); border-top: 1px solid var(--border-color);">
+                <h4 style="margin-bottom: var(--space-md);">About This Seller</h4>
+                <p style="margin: 0;">{{ seller.business_description }}</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Seller's Parts -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg);">
+            <h2>Parts from {{ seller.business_name }}</h2>
+            <span class="text-muted">{{ parts.total }} parts</span>
+        </div>
+        
+        {% if parts.items %}
+        <div class="products-grid">
+            {% for part in parts.items %}
+                {% include 'components/product_card.html' %}
+            {% endfor %}
+        </div>
+        
+        {% if parts.pages > 1 %}
+        <nav class="pagination">
+            {% if parts.has_prev %}
+                <a href="{{ url_for('seller_profile', seller_id=seller.id, page=parts.prev_num) }}">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </a>
+            {% endif %}
+            
+            {% for page_num in parts.iter_pages() %}
+                {% if page_num %}
+                    <a href="{{ url_for('seller_profile', seller_id=seller.id, page=page_num) }}" 
+                       class="{{ 'active' if page_num == parts.page else '' }}">{{ page_num }}</a>
+                {% else %}
+                    <span>...</span>
+                {% endif %}
+            {% endfor %}
+            
+            {% if parts.has_next %}
+                <a href="{{ url_for('seller_profile', seller_id=seller.id, page=parts.next_num) }}">
+                    Next <i class="fas fa-chevron-right"></i>
+                </a>
+            {% endif %}
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="empty-state" style="background: var(--color-surface); border-radius: var(--border-radius-lg);">
+            <i class="fas fa-box-open"></i>
+            <h3>No Parts Available</h3>
+            <p>This seller hasn't listed any parts yet.</p>
+        </div>
+        {% endif %}
+        
+        <!-- Reviews -->
+        {% if reviews %}
+        <section style="margin-top: var(--space-3xl);">
+            <h2 style="margin-bottom: var(--space-lg);">Customer Reviews</h2>
+            <div style="display: grid; gap: var(--space-md);">
+                {% for review in reviews %}
+                <div class="card" style="padding: var(--space-lg);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-sm);">
+                        <strong>{{ review.reviewer.full_name }}</strong>
+                        <span class="text-muted" style="font-size: var(--font-size-sm);">{{ review.created_at.strftime('%B %d, %Y') }}</span>
+                    </div>
+                    <div style="color: var(--color-warning); margin-bottom: var(--space-sm);">
+                        {% for i in range(5) %}
+                            {% if i < review.rating %}
+                                <i class="fas fa-star"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <p style="margin: 0;">{{ review.content }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

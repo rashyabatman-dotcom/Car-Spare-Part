@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Seller - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container" style="max-width: 800px;">
+        <div class="dashboard-header">
+            <h1>Seller Verification</h1>
+            <p class="text-muted">Review and verify seller: {{ seller.business_name }}</p>
+        </div>
+        
+        <div class="card" style="padding: var(--space-xl); margin-bottom: var(--space-lg);">
+            <h3 style="margin-bottom: var(--space-lg);">Business Information</h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg);">
+                <div>
+                    <p class="text-muted text-sm">Business Name</p>
+                    <p><strong>{{ seller.business_name }}</strong></p>
+                </div>
+                <div>
+                    <p class="text-muted text-sm">Owner</p>
+                    <p>{{ seller.user.full_name if seller.user else '-' }}</p>
+                </div>
+                <div>
+                    <p class="text-muted text-sm">Email</p>
+                    <p>{{ seller.business_email or seller.user.email }}</p>
+                </div>
+                <div>
+                    <p class="text-muted text-sm">Phone</p>
+                    <p>{{ seller.business_phone or '-' }}</p>
+                </div>
+                <div>
+                    <p class="text-muted text-sm">Address</p>
+                    <p>{{ seller.business_address or '-' }}</p>
+                </div>
+                <div>
+                    <p class="text-muted text-sm">Location</p>
+                    <p>{{ seller.business_city or '-' }}, {{ seller.business_country or '-' }}</p>
+                </div>
+                <div>
+                    <p class="text-muted text-sm">Business License</p>
+                    <p>{{ seller.business_license or 'Not provided' }}</p>
+                </div>
+                <div>
+                    <p class="text-muted text-sm">Registration Date</p>
+                    <p>{{ seller.created_at.strftime('%B %d, %Y') if seller.created_at else '-' }}</p>
+                </div>
+            </div>
+            
+            {% if seller.business_description %}
+            <div style="margin-top: var(--space-lg);">
+                <p class="text-muted text-sm">Business Description</p>
+                <p>{{ seller.business_description }}</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="card" style="padding: var(--space-xl);">
+            <h3 style="margin-bottom: var(--space-lg);">Verification Status</h3>
+            
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.is_verified() }}
+                        <span>Verified Seller</span>
+                    </label>
+                    <small class="text-muted" style="display: block; margin-top: var(--space-xs);">
+                        Verified sellers get a badge and appear higher in search results
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="verification_badge" class="form-label">Verification Badge</label>
+                    {{ form.verification_badge(class="form-control") }}
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.is_active() }}
+                        <span>Active Account</span>
+                    </label>
+                    <small class="text-muted" style="display: block; margin-top: var(--space-xs);">
+                        Inactive accounts cannot list or sell parts
+                    </small>
+                </div>
+                
+                <div style="display: flex; gap: var(--space-md); margin-top: var(--space-xl);">
+                    {{ form.submit(class="btn btn-primary") }}
+                    <a href="{{ url_for('admin_sellers') }}" class="btn btn-ghost">Back to Sellers</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

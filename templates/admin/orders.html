@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Orders - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Orders</h1>
+            <p class="text-muted">View and manage all orders</p>
+        </div>
+        
+        <!-- Filter tabs -->
+        <div style="margin-bottom: var(--space-lg);">
+            <a href="{{ url_for('admin_orders') }}" 
+               class="btn {{ 'btn-primary' if not request.args.get('status') else 'btn-ghost' }}">All</a>
+            <a href="{{ url_for('admin_orders', status='pending') }}" 
+               class="btn {{ 'btn-primary' if request.args.get('status') == 'pending' else 'btn-ghost' }}">Pending</a>
+            <a href="{{ url_for('admin_orders', status='processing') }}" 
+               class="btn {{ 'btn-primary' if request.args.get('status') == 'processing' else 'btn-ghost' }}">Processing</a>
+            <a href="{{ url_for('admin_orders', status='shipped') }}" 
+               class="btn {{ 'btn-primary' if request.args.get('status') == 'shipped' else 'btn-ghost' }}">Shipped</a>
+            <a href="{{ url_for('admin_orders', status='delivered') }}" 
+               class="btn {{ 'btn-primary' if request.args.get('status') == 'delivered' else 'btn-ghost' }}">Delivered</a>
+        </div>
+        
+        <div class="card" style="padding: var(--space-xl);">
+            {% if orders %}
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td><code>{{ order.order_number }}</code></td>
+                            <td>{{ order.customer.full_name if order.customer else '-' }}</td>
+                            <td>{{ order.created_at.strftime('%b %d, %Y') if order.created_at else '-' }}</td>
+                            <td><strong>{{ order.total|idr }}</strong></td>
+                            <td>
+                                {% if order.status == 'delivered' %}
+                                    <span class="badge badge-success">Delivered</span>
+                                {% elif order.status == 'shipped' %}
+                                    <span class="badge badge-info">Shipped</span>
+                                {% elif order.status == 'processing' %}
+                                    <span class="badge badge-primary">Processing</span>
+                                {% elif order.status == 'pending' %}
+                                    <span class="badge badge-warning">Pending</span>
+                                {% elif order.status == 'cancelled' %}
+                                    <span class="badge badge-danger">Cancelled</span>
+                                {% else %}
+                                    <span class="badge badge-outline">{{ order.status|title }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('admin_order_detail', order_id=order.id) }}" 
+                                   class="btn btn-ghost btn-sm">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center" style="padding: var(--space-xxl);">
+                <i class="fas fa-shopping-cart fa-3x text-muted" style="margin-bottom: var(--space-lg);"></i>
+                <p class="text-muted">No orders found</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div style="margin-top: var(--space-lg);">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Add' if is_new else 'Edit' }} Brand - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container" style="max-width: 600px;">
+        <div class="dashboard-header">
+            <h1>{{ 'Add New' if is_new else 'Edit' }} Car Brand</h1>
+            <p class="text-muted">{{ 'Create a new car brand' if is_new else 'Update brand details' }}</p>
+        </div>
+        
+        <div class="card" style="padding: var(--space-xl);">
+            <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="form-group">
+                    <label for="name" class="form-label">Brand Name *</label>
+                    {{ form.name(class="form-control", placeholder="e.g., Toyota") }}
+                    {% if form.name.errors %}
+                        {% for error in form.name.errors %}
+                        <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="country_of_origin" class="form-label">Country of Origin</label>
+                    {{ form.country_of_origin(class="form-control", placeholder="e.g., Japan") }}
+                    {% if form.country_of_origin.errors %}
+                        {% for error in form.country_of_origin.errors %}
+                        <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="logo" class="form-label">Brand Logo</label>
+                    {{ form.logo(class="form-control") }}
+                    <small class="text-muted">Accepted formats: JPG, PNG, GIF, SVG</small>
+                    {% if form.logo.errors %}
+                        {% for error in form.logo.errors %}
+                        <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.is_active() }}
+                        <span>Active</span>
+                    </label>
+                </div>
+                
+                <div style="display: flex; gap: var(--space-md); margin-top: var(--space-xl);">
+                    {{ form.submit(class="btn btn-primary") }}
+                    <a href="{{ url_for('admin_brands') }}" class="btn btn-ghost">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

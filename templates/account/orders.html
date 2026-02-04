@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Order History - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container">
+        <div style="margin-bottom: var(--space-xl);">
+            <h1>Order History</h1>
+            <p class="text-muted">View and track all your orders</p>
+        </div>
+        
+        {% if orders.items %}
+        <div class="card">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Date</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders.items %}
+                        <tr>
+                            <td><code>{{ order.order_number }}</code></td>
+                            <td>{{ order.created_at.strftime('%B %d, %Y') }}</td>
+                            <td>{{ order.items.count() }} item(s)</td>
+                            <td>{{ order.total|idr }}</td>
+                            <td>
+                                {% if order.status == 'delivered' %}
+                                    <span class="badge badge-success">Delivered</span>
+                                {% elif order.status == 'shipped' %}
+                                    <span class="badge badge-info">Shipped</span>
+                                {% elif order.status == 'processing' %}
+                                    <span class="badge badge-warning">Processing</span>
+                                {% elif order.status == 'cancelled' %}
+                                    <span class="badge badge-danger">Cancelled</span>
+                                {% else %}
+                                    <span class="badge badge-outline">{{ order.status.title() }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('order_detail', order_id=order.id) }}" class="btn btn-ghost btn-sm">
+                                    View Details <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        {% if orders.pages > 1 %}
+        <nav class="pagination">
+            {% if orders.has_prev %}
+                <a href="{{ url_for('order_history', page=orders.prev_num) }}">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </a>
+            {% endif %}
+            
+            {% for page_num in orders.iter_pages() %}
+                {% if page_num %}
+                    <a href="{{ url_for('order_history', page=page_num) }}" 
+                       class="{{ 'active' if page_num == orders.page else '' }}">{{ page_num }}</a>
+                {% else %}
+                    <span>...</span>
+                {% endif %}
+            {% endfor %}
+            
+            {% if orders.has_next %}
+                <a href="{{ url_for('order_history', page=orders.next_num) }}">
+                    Next <i class="fas fa-chevron-right"></i>
+                </a>
+            {% endif %}
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="empty-state" style="background: var(--color-surface); border-radius: var(--border-radius-lg);">
+            <i class="fas fa-shopping-bag"></i>
+            <h3>No Orders Yet</h3>
+            <p>Start shopping to see your order history here!</p>
+            <a href="{{ url_for('search') }}" class="btn btn-primary">Browse Parts</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

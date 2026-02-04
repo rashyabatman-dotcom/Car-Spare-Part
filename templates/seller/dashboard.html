@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Seller Dashboard - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Seller Dashboard</h1>
+            <p class="text-muted">Welcome back, {{ seller.business_name }}!</p>
+        </div>
+        
+        <!-- Stats -->
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="icon primary"><i class="fas fa-box"></i></div>
+                <div class="value">{{ total_parts }}</div>
+                <div class="label">Total Parts</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon success"><i class="fas fa-check-circle"></i></div>
+                <div class="value">{{ active_parts }}</div>
+                <div class="label">Active Listings</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon accent"><i class="fas fa-shopping-cart"></i></div>
+                <div class="value">{{ seller.total_sales }}</div>
+                <div class="label">Total Sales</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon warning"><i class="fas fa-star"></i></div>
+                <div class="value">{{ "%.1f"|format(seller.average_rating) }}</div>
+                <div class="label">Average Rating</div>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-xl);">
+            <!-- Recent Orders -->
+            <div class="card" style="padding: var(--space-xl);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg);">
+                    <h3>Recent Orders</h3>
+                    <a href="{{ url_for('seller_orders') }}" class="btn btn-ghost btn-sm">View All</a>
+                </div>
+                
+                {% if recent_orders %}
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td><code>{{ order.order_number }}</code></td>
+                                <td>{{ order.customer.full_name }}</td>
+                                <td>{{ order.created_at.strftime('%b %d') }}</td>
+                                <td>
+                                    {% if order.status == 'delivered' %}
+                                        <span class="badge badge-success">Delivered</span>
+                                    {% elif order.status == 'shipped' %}
+                                        <span class="badge badge-info">Shipped</span>
+                                    {% else %}
+                                        <span class="badge badge-outline">{{ order.status.title() }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No orders yet</p>
+                {% endif %}
+            </div>
+            
+            <!-- Quick Actions -->
+            <div>
+                <div class="card" style="padding: var(--space-lg); margin-bottom: var(--space-lg);">
+                    <h4 style="margin-bottom: var(--space-md);">Quick Actions</h4>
+                    <nav style="display: flex; flex-direction: column; gap: var(--space-sm);">
+                        <a href="{{ url_for('add_part') }}" class="btn btn-primary btn-block">
+                            <i class="fas fa-plus"></i> Add New Part
+                        </a>
+                        <a href="{{ url_for('seller_parts') }}" class="btn btn-outline btn-block">
+                            <i class="fas fa-list"></i> Manage Parts
+                        </a>
+                        <a href="{{ url_for('seller_orders') }}" class="btn btn-outline btn-block">
+                            <i class="fas fa-shopping-bag"></i> View Orders
+                        </a>
+                    </nav>
+                </div>
+                
+                <!-- Seller Status -->
+                <div class="card" style="padding: var(--space-lg);">
+                    <h4 style="margin-bottom: var(--space-md);">Seller Status</h4>
+                    <p style="margin-bottom: var(--space-sm);">
+                        <strong>Verification:</strong>
+                        {% if seller.is_verified %}
+                            <span class="badge badge-success"><i class="fas fa-check-circle"></i> Verified</span>
+                        {% else %}
+                            <span class="badge badge-warning">Pending</span>
+                        {% endif %}
+                    </p>
+                    {% if seller.verification_badge %}
+                    <p style="margin-bottom: var(--space-sm);">
+                        <strong>Badge:</strong>
+                        <span class="badge badge-{{ seller.verification_badge }}">{{ seller.verification_badge|title }}</span>
+                    </p>
+                    {% endif %}
+                    <p style="margin: 0;">
+                        <strong>Reviews:</strong> {{ seller.total_reviews }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

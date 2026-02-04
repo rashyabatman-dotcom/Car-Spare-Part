@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Order {{ order.order_number }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container" style="max-width: 900px;">
+        <div class="dashboard-header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>Order #{{ order.order_number }}</h1>
+                    <p class="text-muted">Placed on {{ order.created_at.strftime('%B %d, %Y at %I:%M %p') if order.created_at else '-' }}</p>
+                </div>
+                {% if order.status == 'delivered' %}
+                    <span class="badge badge-success" style="font-size: 1rem; padding: var(--space-sm) var(--space-md);">Delivered</span>
+                {% elif order.status == 'shipped' %}
+                    <span class="badge badge-info" style="font-size: 1rem; padding: var(--space-sm) var(--space-md);">Shipped</span>
+                {% elif order.status == 'processing' %}
+                    <span class="badge badge-primary" style="font-size: 1rem; padding: var(--space-sm) var(--space-md);">Processing</span>
+                {% elif order.status == 'pending' %}
+                    <span class="badge badge-warning" style="font-size: 1rem; padding: var(--space-sm) var(--space-md);">Pending</span>
+                {% else %}
+                    <span class="badge badge-outline" style="font-size: 1rem; padding: var(--space-sm) var(--space-md);">{{ order.status|title }}</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg); margin-bottom: var(--space-lg);">
+            <!-- Customer Info -->
+            <div class="card" style="padding: var(--space-lg);">
+                <h3 style="margin-bottom: var(--space-md);">Customer</h3>
+                <p><strong>{{ order.customer.full_name if order.customer else '-' }}</strong></p>
+                <p class="text-muted">{{ order.customer.email if order.customer else '-' }}</p>
+            </div>
+            
+            <!-- Shipping Info -->
+            <div class="card" style="padding: var(--space-lg);">
+                <h3 style="margin-bottom: var(--space-md);">Shipping Address</h3>
+                <p>{{ order.shipping_name or '-' }}</p>
+                <p class="text-muted">
+                    {{ order.shipping_address or '' }}<br>
+                    {{ order.shipping_city or '' }} {{ order.shipping_postal_code or '' }}<br>
+                    {{ order.shipping_country or '' }}
+                </p>
+            </div>
+        </div>
+        
+        <!-- Order Items -->
+        <div class="card" style="padding: var(--space-xl); margin-bottom: var(--space-lg);">
+            <h3 style="margin-bottom: var(--space-lg);">Order Items</h3>
+            
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Part #</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items %}
+                        <tr>
+                            <td><strong>{{ item.part_name }}</strong></td>
+                            <td><code>{{ item.part_number or '-' }}</code></td>
+                            <td>{{ item.quantity }}</td>
+                            <td>{{ item.unit_price|idr }}</td>
+                            <td><strong>{{ item.total_price|idr }}</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4" style="text-align: right;">Subtotal</td>
+                            <td><strong>{{ order.subtotal|idr }}</strong></td>
+                        </tr>
+                        {% if order.shipping_cost %}
+                        <tr>
+                            <td colspan="4" style="text-align: right;">Shipping</td>
+                            <td>{{ order.shipping_cost|idr }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if order.tax %}
+                        <tr>
+                            <td colspan="4" style="text-align: right;">Tax</td>
+                            <td>{{ order.tax|idr }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr style="font-size: 1.1em;">
+                            <td colspan="4" style="text-align: right;"><strong>Total</strong></td>
+                            <td><strong>{{ order.total|idr }}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Update Status -->
+        <div class="card" style="padding: var(--space-xl);">
+            <h3 style="margin-bottom: var(--space-lg);">Update Order Status</h3>
+            
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-lg);">
+                    <div class="form-group">
+                        <label for="status" class="form-label">Status</label>
+                        {{ form.status(class="form-control") }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tracking_number" class="form-label">Tracking Number</label>
+                        {{ form.tracking_number(class="form-control", placeholder="Enter tracking number") }}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="admin_notes" class="form-label">Admin Notes</label>
+                    {{ form.admin_notes(class="form-control", rows=3, placeholder="Internal notes about this order") }}
+                </div>
+                
+                <div style="display: flex; gap: var(--space-md); margin-top: var(--space-lg);">
+                    {{ form.submit(class="btn btn-primary") }}
+                    <a href="{{ url_for('admin_orders') }}" class="btn btn-ghost">Back to Orders</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

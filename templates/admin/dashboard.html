@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container">
+        <div class="dashboard-header">
+            <h1>Admin Dashboard</h1>
+            <p class="text-muted">Site overview and management</p>
+        </div>
+        
+        <!-- Stats -->
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="icon primary"><i class="fas fa-users"></i></div>
+                <div class="value">{{ stats.total_users }}</div>
+                <div class="label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon accent"><i class="fas fa-store"></i></div>
+                <div class="value">{{ stats.total_sellers }}</div>
+                <div class="label">Sellers</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon success"><i class="fas fa-box"></i></div>
+                <div class="value">{{ stats.total_parts }}</div>
+                <div class="label">Parts Listed</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon warning"><i class="fas fa-shopping-cart"></i></div>
+                <div class="value">{{ stats.total_orders }}</div>
+                <div class="label">Total Orders</div>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-xl);">
+            <!-- Recent Orders -->
+            <div class="card" style="padding: var(--space-xl);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg);">
+                    <h3>Recent Orders</h3>
+                    <a href="{{ url_for('admin_orders') }}" class="btn btn-ghost btn-sm">View All</a>
+                </div>
+                
+                {% if recent_orders %}
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td><a href="{{ url_for('admin_order_detail', order_id=order.id) }}"><code>{{ order.order_number }}</code></a></td>
+                                <td>{{ order.customer.full_name }}</td>
+                                <td>{{ order.total|idr }}</td>
+                                <td>
+                                    {% if order.status == 'delivered' %}
+                                        <span class="badge badge-success">Delivered</span>
+                                    {% elif order.status == 'shipped' %}
+                                        <span class="badge badge-info">Shipped</span>
+                                    {% elif order.status == 'pending' %}
+                                        <span class="badge badge-warning">Pending</span>
+                                    {% else %}
+                                        <span class="badge badge-outline">{{ order.status.title() }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center">No orders yet</p>
+                {% endif %}
+            </div>
+            
+            <!-- Quick Links & Alerts -->
+            <div>
+                <!-- Alerts -->
+                {% if stats.pending_orders > 0 or stats.unverified_sellers > 0 %}
+                <div class="card" style="padding: var(--space-lg); margin-bottom: var(--space-lg); background: var(--color-warning-bg);">
+                    <h4 style="margin-bottom: var(--space-md); color: var(--color-warning);">
+                        <i class="fas fa-exclamation-triangle"></i> Attention Needed
+                    </h4>
+                    <ul style="margin: 0; padding-left: var(--space-lg);">
+                        {% if stats.pending_orders > 0 %}
+                        <li>{{ stats.pending_orders }} pending orders to process</li>
+                        {% endif %}
+                        {% if stats.unverified_sellers > 0 %}
+                        <li>{{ stats.unverified_sellers }} sellers awaiting verification</li>
+                        {% endif %}
+                    </ul>
+                </div>
+                {% endif %}
+                
+                <!-- Quick Actions -->
+                <div class="card" style="padding: var(--space-lg);">
+                    <h4 style="margin-bottom: var(--space-md);">Quick Actions</h4>
+                    <nav style="display: flex; flex-direction: column; gap: var(--space-sm);">
+                        <a href="{{ url_for('admin_orders', status='pending') }}" class="btn btn-outline btn-block" style="justify-content: flex-start;">
+                            <i class="fas fa-clock" style="width: 20px;"></i> Pending Orders
+                            {% if stats.pending_orders > 0 %}
+                                <span class="badge badge-warning" style="margin-left: auto;">{{ stats.pending_orders }}</span>
+                            {% endif %}
+                        </a>
+                        <a href="{{ url_for('admin_sellers') }}" class="btn btn-outline btn-block" style="justify-content: flex-start;">
+                            <i class="fas fa-user-check" style="width: 20px;"></i> Verify Sellers
+                            {% if stats.unverified_sellers > 0 %}
+                                <span class="badge badge-warning" style="margin-left: auto;">{{ stats.unverified_sellers }}</span>
+                            {% endif %}
+                        </a>
+                        <a href="{{ url_for('admin_categories') }}" class="btn btn-outline btn-block" style="justify-content: flex-start;">
+                            <i class="fas fa-tags" style="width: 20px;"></i> Manage Categories
+                        </a>
+                        <a href="{{ url_for('admin_brands') }}" class="btn btn-outline btn-block" style="justify-content: flex-start;">
+                            <i class="fas fa-car" style="width: 20px;"></i> Car Brands
+                        </a>
+                        <a href="{{ url_for('admin_models') }}" class="btn btn-outline btn-block" style="justify-content: flex-start;">
+                            <i class="fas fa-car-side" style="width: 20px;"></i> Car Models
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

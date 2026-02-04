@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{#
+============================================================
+LOGIN PAGE TEMPLATE
+============================================================
+
+User login form with:
+- Email and password fields
+- Remember me option
+- Link to registration
+- Forgot password link
+============================================================
+#}
+
+{% block title %}Login - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <!-- Header -->
+        <div class="auth-header">
+            <a href="{{ url_for('index') }}" style="font-size: var(--font-size-2xl); color: var(--color-primary); margin-bottom: var(--space-md); display: inline-block;">
+                <i class="fas fa-car"></i> {{ app_name }}
+            </a>
+            <h1>Welcome Back</h1>
+            <p>Sign in to your account to continue</p>
+        </div>
+        
+        <!-- Login Form -->
+        <form method="POST" action="{{ url_for('login') }}">
+            <!-- CSRF Token - Security measure to prevent cross-site attacks -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <!-- Email field -->
+            <div class="form-group">
+                <label for="email" class="form-label">
+                    Email Address <span class="required">*</span>
+                </label>
+                <input type="email" 
+                       id="email" 
+                       name="email" 
+                       class="form-control {% if form.email.errors %}is-invalid{% endif %}"
+                       value="{{ form.email.data or '' }}"
+                       placeholder="you@example.com"
+                       required
+                       autofocus>
+                {% if form.email.errors %}
+                    {% for error in form.email.errors %}
+                        <p class="form-error">{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <!-- Password field -->
+            <div class="form-group">
+                <label for="password" class="form-label">
+                    Password <span class="required">*</span>
+                </label>
+                <input type="password" 
+                       id="password" 
+                       name="password" 
+                       class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+                       placeholder="Enter your password"
+                       required>
+                {% if form.password.errors %}
+                    {% for error in form.password.errors %}
+                        <p class="form-error">{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            <!-- Remember me & Forgot password -->
+            <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
+                <div class="form-check">
+                    <input type="checkbox" 
+                           id="remember_me" 
+                           name="remember_me" 
+                           class="form-check-input"
+                           {{ 'checked' if form.remember_me.data else '' }}>
+                    <label for="remember_me" class="form-check-label">Remember me</label>
+                </div>
+                <a href="#" style="font-size: var(--font-size-sm);">Forgot password?</a>
+            </div>
+            
+            <!-- Submit button -->
+            <button type="submit" class="btn btn-primary btn-lg btn-block">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+            </button>
+        </form>
+        
+        <!-- Footer -->
+        <div class="auth-footer">
+            <p>Don't have an account? <a href="{{ url_for('register') }}">Create one</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

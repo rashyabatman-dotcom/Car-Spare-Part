@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{#
+============================================================
+ORDER TRACKING PAGE
+============================================================
+
+Public order tracking page where customers can:
+- Enter order number and email
+- View order status and timeline
+============================================================
+#}
+
+{% block title %}Track Order - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="padding: var(--space-3xl) 0;">
+    <div class="container container-md">
+        <div class="text-center" style="margin-bottom: var(--space-2xl);">
+            <i class="fas fa-truck" style="font-size: 4rem; color: var(--color-primary); margin-bottom: var(--space-lg);"></i>
+            <h1>Track Your Order</h1>
+            <p class="text-muted">Enter your order details to see the current status</p>
+        </div>
+        
+        <!-- Search Form -->
+        <div class="card" style="padding: var(--space-xl); margin-bottom: var(--space-xl);">
+            <form method="POST" action="{{ url_for('track_order') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="form-group">
+                    <label class="form-label">Order Number <span class="required">*</span></label>
+                    <input type="text" 
+                           name="order_number" 
+                           class="form-control"
+                           placeholder="e.g., ORD-20260124-ABC123"
+                           value="{{ form.order_number.data or '' }}"
+                           required>
+                    {% for error in form.order_number.errors %}
+                        <p class="form-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Email Address <span class="required">*</span></label>
+                    <input type="email" 
+                           name="email" 
+                           class="form-control"
+                           placeholder="The email used for your order"
+                           value="{{ form.email.data or '' }}"
+                           required>
+                    {% for error in form.email.errors %}
+                        <p class="form-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg btn-block">
+                    <i class="fas fa-search"></i> Track Order
+                </button>
+            </form>
+        </div>
+        
+        <!-- Order Result -->
+        {% if order %}
+        <div class="card" style="padding: var(--space-xl);">
+            <!-- Order Header -->
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--space-xl); padding-bottom: var(--space-lg); border-bottom: 1px solid var(--border-color);">
+                <div>
+                    <h2 style="margin-bottom: var(--space-xs);">Order {{ order.order_number }}</h2>
+                    <p class="text-muted" style="margin: 0;">Placed on {{ order.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                </div>
+                <div style="text-align: right;">
+                    {% if order.status == 'delivered' %}
+                        <span class="badge badge-success" style="font-size: var(--font-size-base); padding: var(--space-sm) var(--space-md);">
+                            <i class="fas fa-check-circle"></i> Delivered
+                        </span>
+                    {% elif order.status == 'shipped' %}
+                        <span class="badge badge-info" style="font-size: var(--font-size-base); padding: var(--space-sm) var(--space-md);">
+                            <i class="fas fa-truck"></i> Shipped
+                        </span>
+                    {% elif order.status == 'processing' %}
+                        <span class="badge badge-warning" style="font-size: var(--font-size-base); padding: var(--space-sm) var(--space-md);">
+                            <i class="fas fa-cog"></i> Processing
+                        </span>
+                    {% elif order.status == 'cancelled' %}
+                        <span class="badge badge-danger" style="font-size: var(--font-size-base); padding: var(--space-sm) var(--space-md);">
+                            <i class="fas fa-times-circle"></i> Cancelled
+                        </span>
+                    {% else %}
+                        <span class="badge badge-outline" style="font-size: var(--font-size-base); padding: var(--space-sm) var(--space-md);">
+                            <i class="fas fa-clock"></i> {{ order.status.title() }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Tracking Timeline -->
+            <h3 style="margin-bottom: var(--space-lg);">Order Progress</h3>
+            <div class="tracking-timeline">
+                {% set statuses = ['pending', 'confirmed', 'processing', 'shipped', 'delivered'] %}
+                {% set current_index = statuses.index(order.status) if order.status in statuses else -1 %}
+                
+                {% for status in statuses %}
+                {% set index = loop.index0 %}
+                <div class="tracking-step {% if index < current_index %}completed{% elif index == current_index %}current{% endif %}">
+                    <div class="tracking-icon">
+                        {% if index < current_index %}
+                            <i class="fas fa-check"></i>
+                        {% elif status == 'pending' %}
+                            <i class="fas fa-receipt"></i>
+                        {% elif status == 'confirmed' %}
+                            <i class="fas fa-clipboard-check"></i>
+                        {% elif status == 'processing' %}
+                            <i class="fas fa-cog"></i>
+                        {% elif status == 'shipped' %}
+                            <i class="fas fa-truck"></i>
+                        {% elif status == 'delivered' %}
+                            <i class="fas fa-home"></i>
+                        {% endif %}
+                    </div>
+                    <div class="tracking-content">
+                        <h4>{{ status.title() }}</h4>
+                        <p>
+                            {% if status == 'pending' %}Order received and awaiting confirmation
+                            {% elif status == 'confirmed' %}Order confirmed by seller
+                            {% elif status == 'processing' %}Order is being prepared
+                            {% elif status == 'shipped' %}Order is on its way
+                            {% elif status == 'delivered' %}Order has been delivered
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Tracking Number -->
+            {% if order.tracking_number %}
+            <div style="background: var(--color-bg); border-radius: var(--border-radius); padding: var(--space-lg); margin-top: var(--space-xl);">
+                <h4 style="margin-bottom: var(--space-sm);">
+                    <i class="fas fa-barcode"></i> Tracking Number
+                </h4>
+                <code style="font-size: var(--font-size-lg);">{{ order.tracking_number }}</code>
+            </div>
+            {% endif %}
+            
+            <!-- Order Details -->
+            <div style="margin-top: var(--space-xl);">
+                <h3 style="margin-bottom: var(--space-lg);">Order Items</h3>
+                <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+                    {% for item in order.items %}
+                    <div style="display: flex; gap: var(--space-md); padding: var(--space-md); background: var(--color-bg); border-radius: var(--border-radius);">
+                        <div style="width: 60px; height: 60px; background: var(--color-surface); border-radius: var(--border-radius-sm); display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-cog" style="color: var(--color-text-muted);"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <h5 style="margin: 0 0 var(--space-xs);">{{ item.part_name }}</h5>
+                            <p style="margin: 0; color: var(--color-text-muted); font-size: var(--font-size-sm);">
+                                Qty: {{ item.quantity }} × {{ item.unit_price|idr }}
+                            </p>
+                        </div>
+                        <div style="text-align: right;">
+                            <strong>{{ item.total_price|idr }}</strong>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Order Totals -->
+                <div style="margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: 1px solid var(--border-color);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-sm);">
+                        <span>Subtotal</span>
+                        <span>{{ order.subtotal|idr }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-sm);">
+                        <span>Shipping</span>
+                        <span>{{ order.shipping_cost|idr }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-sm);">
+                        <span>Tax</span>
+                        <span>{{ order.tax|idr }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: var(--font-size-xl); font-weight: 700; padding-top: var(--space-md); border-top: 2px solid var(--border-color);">
+                        <span>Total</span>
+                        <span>{{ order.total|idr }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Shipping Address -->
+            <div style="margin-top: var(--space-xl); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xl);">
+                <div>
+                    <h4 style="margin-bottom: var(--space-md);">
+                        <i class="fas fa-map-marker-alt"></i> Shipping Address
+                    </h4>
+                    <p style="margin: 0; line-height: var(--line-height-relaxed);">
+                        {{ order.shipping_name }}<br>
+                        {{ order.shipping_address }}<br>
+                        {{ order.shipping_city }}, {{ order.shipping_postal_code }}<br>
+                        {{ order.shipping_country }}<br>
+                        <i class="fas fa-phone"></i> {{ order.shipping_phone }}
+                    </p>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: var(--space-md);">
+                        <i class="fas fa-info-circle"></i> Order Information
+                    </h4>
+                    <p style="margin: 0;">
+                        <strong>Payment Method:</strong> {{ order.payment_method|replace('_', ' ')|title }}<br>
+                        <strong>Shipping Method:</strong> {{ order.shipping_method|title }}<br>
+                        {% if order.estimated_delivery %}
+                        <strong>Estimated Delivery:</strong> {{ order.estimated_delivery.strftime('%B %d, %Y') }}
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Help Section -->
+        <div style="text-align: center; margin-top: var(--space-2xl);">
+            <p class="text-muted">Need help with your order?</p>
+            <a href="{{ url_for('contact') }}" class="btn btn-outline">
+                <i class="fas fa-envelope"></i> Contact Support
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

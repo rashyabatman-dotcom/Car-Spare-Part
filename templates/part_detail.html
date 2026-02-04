@@ -1,0 +1,449 @@
+{% extends 'base.html' %}
+
+{#
+============================================================
+PART DETAIL PAGE
+============================================================
+
+Shows complete information about a spare part:
+- Image gallery
+- Price and availability
+- Specifications
+- Seller information
+- Reviews
+- Similar parts
+============================================================
+#}
+
+{% block title %}{{ part.name }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="part-detail">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav style="margin-bottom: var(--space-lg); font-size: var(--font-size-sm);">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span style="color: var(--color-text-muted);"> / </span>
+            {% if part.category %}
+                <a href="{{ url_for('category', slug=part.category.slug) }}">{{ part.category.name }}</a>
+                <span style="color: var(--color-text-muted);"> / </span>
+            {% endif %}
+            <span style="color: var(--color-text-muted);">{{ part.name }}</span>
+        </nav>
+        
+        <div class="part-detail-grid">
+            <!-- 
+            ============================================================
+            IMAGE GALLERY
+            ============================================================
+            -->
+            <div class="part-gallery">
+                <div class="part-main-image">
+                    {% if part.main_image and part.main_image != 'default_part.png' %}
+                        {% if part.main_image.startswith('http://') or part.main_image.startswith('https://') %}
+                            <img src="{{ part.main_image }}" 
+                                 alt="{{ part.name }}"
+                                 id="mainImage">
+                        {% else %}
+                            <img src="{{ url_for('static', filename='uploads/' + part.main_image) }}" 
+                                 alt="{{ part.name }}"
+                                 id="mainImage">
+                        {% endif %}
+                    {% else %}
+                        <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);">
+                            <i class="fas fa-cog" style="font-size: 6rem; color: #ccc;"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Additional images thumbnails -->
+                {% if part.additional_images %}
+                <div class="part-thumbnails">
+                    {% if part.main_image and part.main_image != 'default_part.png' %}
+                        {% if part.main_image.startswith('http://') or part.main_image.startswith('https://') %}
+                            <img src="{{ part.main_image }}" 
+                                 alt="{{ part.name }}" 
+                                 class="active">
+                        {% else %}
+                            <img src="{{ url_for('static', filename='uploads/' + part.main_image) }}" 
+                                 alt="{{ part.name }}" 
+                                 class="active">
+                        {% endif %}
+                    {% endif %}
+                    {% for img in part.get_additional_images_list() %}
+                        <img src="{{ url_for('static', filename='uploads/' + img) }}" 
+                             alt="{{ part.name }}">
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- 
+            ============================================================
+            PART INFORMATION
+            ============================================================
+            -->
+            <div class="part-info">
+                <!-- Badges -->
+                <div style="margin-bottom: var(--space-md);">
+                    {% if part.condition == 'new' %}
+                        <span class="badge badge-success">New</span>
+                    {% elif part.condition == 'refurbished' %}
+                        <span class="badge badge-info">Refurbished</span>
+                    {% else %}
+                        <span class="badge badge-outline">{{ part.condition.replace('_', ' ').title() }}</span>
+                    {% endif %}
+                    
+                    {% if part.is_featured %}
+                        <span class="badge badge-primary">Featured</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Title -->
+                <h1>{{ part.name }}</h1>
+                
+                <!-- Meta info -->
+                <div class="part-meta">
+                    {% if part.part_number %}
+                        <span><i class="fas fa-barcode"></i> Part #: {{ part.part_number }}</span>
+                    {% endif %}
+                    {% if part.manufacturer %}
+                        <span><i class="fas fa-industry"></i> {{ part.manufacturer }}</span>
+                    {% endif %}
+                    <span><i class="fas fa-eye"></i> {{ part.view_count }} views</span>
+                    {% if part.sold_count > 0 %}
+                        <span><i class="fas fa-shopping-cart"></i> {{ part.sold_count }} sold</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Rating -->
+                {% if part.reviews.count() > 0 %}
+                <div style="display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-lg);">
+                    <div style="color: var(--color-warning);">
+                        {% for i in range(5) %}
+                            {% if i < part.average_rating|int %}
+                                <i class="fas fa-star"></i>
+                            {% elif i < part.average_rating %}
+                                <i class="fas fa-star-half-alt"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <span>{{ "%.1f"|format(part.average_rating) }}</span>
+                    <a href="#reviews" style="color: var(--color-text-muted);">({{ part.reviews.count() }} reviews)</a>
+                </div>
+                {% endif %}
+                
+                <!-- Price -->
+                <div class="part-price">
+                    <span class="current">{{ part.price|idr }}</span>
+                    {% if part.original_price and part.original_price > part.price %}
+                        <span class="original">{{ part.original_price|idr }}</span>
+                        <span class="badge badge-accent">-{{ part.discount_percentage }}% OFF</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Stock status -->
+                <div style="margin-bottom: var(--space-lg);">
+                    {% if part.stock_quantity > 5 %}
+                        <span style="color: var(--color-success);">
+                            <i class="fas fa-check-circle"></i> In Stock ({{ part.stock_quantity }} available)
+                        </span>
+                    {% elif part.stock_quantity > 0 %}
+                        <span style="color: var(--color-warning);">
+                            <i class="fas fa-exclamation-circle"></i> Low Stock - Only {{ part.stock_quantity }} left!
+                        </span>
+                    {% else %}
+                        <span style="color: var(--color-danger);">
+                            <i class="fas fa-times-circle"></i> Out of Stock
+                        </span>
+                    {% endif %}
+                </div>
+                
+                <!-- Compatibility -->
+                {% if part.compatible_models.count() > 0 %}
+                <div style="background: var(--color-bg); border-radius: var(--border-radius); padding: var(--space-md); margin-bottom: var(--space-lg);">
+                    <h4 style="margin-bottom: var(--space-sm); font-size: var(--font-size-sm); text-transform: uppercase; color: var(--color-text-muted);">
+                        <i class="fas fa-car"></i> Compatible With
+                    </h4>
+                    <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+                        {% for model in part.compatible_models[:6] %}
+                            <span class="badge badge-outline">
+                                {{ model.brand.name }} {{ model.name }} ({{ model.year_range }})
+                            </span>
+                        {% endfor %}
+                        {% if part.compatible_models.count() > 6 %}
+                            <span class="badge badge-outline">+{{ part.compatible_models.count() - 6 }} more</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Add to cart form -->
+                {% if part.is_available and part.stock_quantity > 0 %}
+                <form action="{{ url_for('add_to_cart', part_id=part.id) }}" method="POST" class="add-to-cart-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    
+                    <div class="quantity-input">
+                        <button type="button" class="qty-minus">-</button>
+                        <input type="number" name="quantity" value="1" min="1" max="{{ part.stock_quantity }}">
+                        <button type="button" class="qty-plus">+</button>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-accent btn-lg" style="flex: 1;">
+                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                    </button>
+                </form>
+                
+                <!-- Wishlist button -->
+                {% if current_user.is_authenticated %}
+                <form action="{{ url_for('add_to_wishlist' if not in_wishlist else 'remove_from_wishlist', part_id=part.id) }}" 
+                      method="POST" 
+                      style="margin-top: var(--space-md);">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline btn-block">
+                        {% if in_wishlist %}
+                            <i class="fas fa-heart" style="color: var(--color-danger);"></i> Remove from Wishlist
+                        {% else %}
+                            <i class="far fa-heart"></i> Add to Wishlist
+                        {% endif %}
+                    </button>
+                </form>
+                {% endif %}
+                {% else %}
+                <button class="btn btn-ghost btn-lg btn-block" disabled>
+                    <i class="fas fa-times-circle"></i> Out of Stock
+                </button>
+                {% endif %}
+                
+                <!-- Description -->
+                {% if part.description %}
+                <div class="part-description" style="margin-top: var(--space-xl);">
+                    <h3>Description</h3>
+                    <p>{{ part.description }}</p>
+                </div>
+                {% endif %}
+                
+                <!-- Specifications -->
+                <div class="part-specs">
+                    <h3>Specifications</h3>
+                    <div class="specs-grid">
+                        {% if part.condition_description %}
+                        <div class="spec-item">
+                            <label>Condition Details</label>
+                            <span>{{ part.condition_description }}</span>
+                        </div>
+                        {% endif %}
+                        {% if part.weight %}
+                        <div class="spec-item">
+                            <label>Weight</label>
+                            <span>{{ part.weight }} kg</span>
+                        </div>
+                        {% endif %}
+                        {% if part.dimensions %}
+                        <div class="spec-item">
+                            <label>Dimensions</label>
+                            <span>{{ part.dimensions }}</span>
+                        </div>
+                        {% endif %}
+                        {% if part.material %}
+                        <div class="spec-item">
+                            <label>Material</label>
+                            <span>{{ part.material }}</span>
+                        </div>
+                        {% endif %}
+                        {% if part.shipping_from %}
+                        <div class="spec-item">
+                            <label>Ships From</label>
+                            <span>{{ part.shipping_from }}</span>
+                        </div>
+                        {% endif %}
+                        {% if part.estimated_delivery_days %}
+                        <div class="spec-item">
+                            <label>Estimated Delivery</label>
+                            <span>{{ part.estimated_delivery_days }} business days</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Seller info -->
+                <div class="seller-info-card">
+                    <h4>Sold by</h4>
+                    <div class="seller-details">
+                        <div class="seller-avatar">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <div>
+                            <p class="seller-name">
+                                <a href="{{ url_for('seller_profile', seller_id=part.seller.id) }}">
+                                    {{ part.seller.business_name }}
+                                </a>
+                                {% if part.seller.is_verified %}
+                                    <i class="fas fa-check-circle verified" title="Verified Seller"></i>
+                                {% endif %}
+                            </p>
+                            {% if part.seller.average_rating > 0 %}
+                            <p class="seller-rating">
+                                {% for i in range(5) %}
+                                    {% if i < part.seller.average_rating|int %}
+                                        <i class="fas fa-star"></i>
+                                    {% else %}
+                                        <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <span style="color: var(--color-text);">{{ "%.1f"|format(part.seller.average_rating) }}</span>
+                                <span style="color: var(--color-text-muted);">({{ part.seller.total_reviews }} reviews)</span>
+                            </p>
+                            {% endif %}
+                            <p class="seller-location">
+                                <i class="fas fa-map-marker-alt"></i>
+                                {{ part.seller.business_city }}, {{ part.seller.business_country }}
+                            </p>
+                        </div>
+                    </div>
+                    <div style="margin-top: var(--space-md); display: flex; gap: var(--space-sm);">
+                        {% if part.seller.offers_fast_shipping %}
+                            <span class="badge badge-info"><i class="fas fa-shipping-fast"></i> Fast Shipping</span>
+                        {% endif %}
+                        {% if part.seller.offers_cod %}
+                            <span class="badge badge-success"><i class="fas fa-money-bill-wave"></i> COD Available</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 
+        ============================================================
+        REVIEWS SECTION
+        ============================================================
+        -->
+        <section id="reviews" style="margin-top: var(--space-3xl);">
+            <h2>Customer Reviews</h2>
+            
+            {% if reviews %}
+                <div style="display: grid; gap: var(--space-lg);">
+                    {% for review in reviews %}
+                    <div class="card" style="padding: var(--space-lg);">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--space-md);">
+                            <div>
+                                <div style="display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xs);">
+                                    <strong>{{ review.reviewer.full_name }}</strong>
+                                    {% if review.is_verified_purchase %}
+                                        <span class="badge badge-success" style="font-size: var(--font-size-xs);">Verified Purchase</span>
+                                    {% endif %}
+                                </div>
+                                <div style="color: var(--color-warning);">
+                                    {% for i in range(5) %}
+                                        {% if i < review.rating %}
+                                            <i class="fas fa-star"></i>
+                                        {% else %}
+                                            <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <span style="color: var(--color-text-muted); font-size: var(--font-size-sm);">
+                                {{ review.created_at.strftime('%B %d, %Y') }}
+                            </span>
+                        </div>
+                        {% if review.title %}
+                            <h4 style="margin-bottom: var(--space-sm);">{{ review.title }}</h4>
+                        {% endif %}
+                        <p style="margin-bottom: 0;">{{ review.content }}</p>
+                        
+                        {% if review.pros or review.cons %}
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-top: var(--space-md);">
+                            {% if review.pros %}
+                            <div>
+                                <strong style="color: var(--color-success);"><i class="fas fa-plus-circle"></i> Pros</strong>
+                                <p style="margin: var(--space-xs) 0 0;">{{ review.pros }}</p>
+                            </div>
+                            {% endif %}
+                            {% if review.cons %}
+                            <div>
+                                <strong style="color: var(--color-danger);"><i class="fas fa-minus-circle"></i> Cons</strong>
+                                <p style="margin: var(--space-xs) 0 0;">{{ review.cons }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state" style="background: var(--color-surface); border-radius: var(--border-radius-lg);">
+                    <i class="fas fa-comments"></i>
+                    <h3>No Reviews Yet</h3>
+                    <p>Be the first to review this product!</p>
+                </div>
+            {% endif %}
+            
+            <!-- Write review form (for logged in users who purchased) -->
+            {% if current_user.is_authenticated %}
+            <div class="card" style="padding: var(--space-xl); margin-top: var(--space-xl);">
+                <h3>Write a Review</h3>
+                <form action="{{ url_for('submit_review', part_id=part.id) }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    
+                    <div class="form-group">
+                        <label class="form-label">Rating <span class="required">*</span></label>
+                        <select name="rating" class="form-control rating-select" required>
+                            <option value="">Select Rating</option>
+                            <option value="5">★★★★★ Excellent</option>
+                            <option value="4">★★★★☆ Good</option>
+                            <option value="3">★★★☆☆ Average</option>
+                            <option value="2">★★☆☆☆ Poor</option>
+                            <option value="1">★☆☆☆☆ Terrible</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Review Title <span class="required">*</span></label>
+                        <input type="text" name="title" class="form-control" placeholder="Summarize your review" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Your Review <span class="required">*</span></label>
+                        <textarea name="content" class="form-control" rows="4" placeholder="Share your experience with this product" required></textarea>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                        <div class="form-group">
+                            <label class="form-label">Pros</label>
+                            <textarea name="pros" class="form-control" rows="2" placeholder="What did you like?"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Cons</label>
+                            <textarea name="cons" class="form-control" rows="2" placeholder="What could be improved?"></textarea>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Submit Review
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </section>
+        
+        <!-- 
+        ============================================================
+        SIMILAR PARTS
+        ============================================================
+        -->
+        {% if similar_parts %}
+        <section style="margin-top: var(--space-3xl);">
+            <h2>Similar Parts</h2>
+            <div class="products-grid">
+                {% for part in similar_parts %}
+                    {% include 'components/product_card.html' %}
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

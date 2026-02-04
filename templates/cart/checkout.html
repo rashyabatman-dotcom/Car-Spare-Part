@@ -1,0 +1,370 @@
+{% extends 'base.html' %}
+
+{#
+============================================================
+CHECKOUT PAGE
+============================================================
+
+Multi-step checkout with:
+- Shipping information
+- Payment method selection
+- Order review
+============================================================
+#}
+
+{% block title %}Checkout - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="cart-page">
+    <div class="container">
+        <h1 style="margin-bottom: var(--space-xl);">Checkout</h1>
+        
+        <form method="POST" action="{{ url_for('checkout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="cart-layout">
+                <!-- Checkout Form -->
+                <div>
+                    <!-- Shipping Information -->
+                    <div class="card" style="padding: var(--space-xl); margin-bottom: var(--space-lg);">
+                        <h3 style="margin-bottom: var(--space-lg);">
+                            <i class="fas fa-truck"></i> Shipping Information
+                        </h3>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Full Name <span class="required">*</span></label>
+                            <input type="text" 
+                                   name="shipping_name" 
+                                   class="form-control {% if form.shipping_name.errors %}is-invalid{% endif %}"
+                                   value="{{ form.shipping_name.data or '' }}"
+                                   required>
+                            {% for error in form.shipping_name.errors %}
+                                <p class="form-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Address <span class="required">*</span></label>
+                            <textarea name="shipping_address" 
+                                      class="form-control {% if form.shipping_address.errors %}is-invalid{% endif %}"
+                                      rows="2"
+                                      required>{{ form.shipping_address.data or '' }}</textarea>
+                            {% for error in form.shipping_address.errors %}
+                                <p class="form-error">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                            <div class="form-group">
+                                <label class="form-label">City <span class="required">*</span></label>
+                                <input type="text" 
+                                       name="shipping_city" 
+                                       class="form-control"
+                                       value="{{ form.shipping_city.data or '' }}"
+                                       required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Country <span class="required">*</span></label>
+                                <select name="shipping_country" class="form-control" required>
+                                    {% for code, name in form.shipping_country.choices %}
+                                        <option value="{{ code }}" {{ 'selected' if form.shipping_country.data == code else '' }}>{{ name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                            <div class="form-group">
+                                <label class="form-label">Postal Code <span class="required">*</span></label>
+                                <input type="text" 
+                                       name="shipping_postal_code" 
+                                       class="form-control"
+                                       value="{{ form.shipping_postal_code.data or '' }}"
+                                       required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Phone Number <span class="required">*</span></label>
+                                <input type="tel" 
+                                       name="shipping_phone" 
+                                       class="form-control"
+                                       value="{{ form.shipping_phone.data or '' }}"
+                                       required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input type="checkbox" 
+                                   name="save_address" 
+                                   id="save_address"
+                                   class="form-check-input">
+                            <label for="save_address" class="form-check-label">
+                                Save this address for future orders
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Shipping Method -->
+                    <div class="card" style="padding: var(--space-xl); margin-bottom: var(--space-lg);">
+                        <h3 style="margin-bottom: var(--space-lg);">
+                            <i class="fas fa-shipping-fast"></i> Shipping Method
+                        </h3>
+                        
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <div class="form-check" style="padding: var(--space-md); border: 2px solid var(--border-color); border-radius: var(--border-radius); margin-bottom: var(--space-sm);">
+                                <input type="radio" 
+                                       name="shipping_method" 
+                                       id="shipping_standard"
+                                       value="standard"
+                                       class="form-check-input"
+                                       checked>
+                                <label for="shipping_standard" class="form-check-label" style="display: flex; justify-content: space-between; width: 100%;">
+                                    <span>
+                                        <strong>Regular Shipping (Indonesia)</strong>
+                                        <small style="display: block; color: var(--color-text-muted);">2-4 business days within Indonesia</small>
+                                    </span>
+                                    <span>Rp 25.000</span>
+                                </label>
+                            </div>
+                            
+                            <div class="form-check" style="padding: var(--space-md); border: 2px solid var(--border-color); border-radius: var(--border-radius); margin-bottom: var(--space-sm);">
+                                <input type="radio" 
+                                       name="shipping_method" 
+                                       id="shipping_express"
+                                       value="express"
+                                       class="form-check-input">
+                                <label for="shipping_express" class="form-check-label" style="display: flex; justify-content: space-between; width: 100%;">
+                                    <span>
+                                        <strong>Express Shipping</strong>
+                                        <small style="display: block; color: var(--color-text-muted);">1-2 business days (major cities)</small>
+                                    </span>
+                                    <span>Rp 75.000</span>
+                                </label>
+                            </div>
+                            
+                            <div class="form-check" style="padding: var(--space-md); border: 2px solid var(--border-color); border-radius: var(--border-radius);">
+                                <input type="radio" 
+                                       name="shipping_method" 
+                                       id="shipping_overnight"
+                                       value="overnight"
+                                       class="form-check-input">
+                                <label for="shipping_overnight" class="form-check-label" style="display: flex; justify-content: space-between; width: 100%;">
+                                    <span>
+                                        <strong>Same Day (Jakarta Area)</strong>
+                                        <small style="display: block; color: var(--color-text-muted);">Order before 12:00 for same-day delivery</small>
+                                    </span>
+                                    <span>Rp 150.000</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Method -->
+                    <div class="card" style="padding: var(--space-xl); margin-bottom: var(--space-lg);">
+                        <h3 style="margin-bottom: var(--space-lg);">
+                            <i class="fas fa-credit-card"></i> Payment Method
+                        </h3>
+                        
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <!-- Credit / Debit Card -->
+                            <div class="form-check" style="padding: var(--space-md); border: 2px solid var(--border-color); border-radius: var(--border-radius); margin-bottom: var(--space-sm);">
+                                <input type="radio" 
+                                       name="payment_method" 
+                                       id="payment_card"
+                                       value="credit_card"
+                                       class="form-check-input"
+                                       checked>
+                                <label for="payment_card" class="form-check-label">
+                                    <i class="far fa-credit-card"></i> Credit / Debit Card
+                                    <small style="margin-left: var(--space-md); color: var(--color-text-muted);">
+                                        <i class="fab fa-cc-visa"></i>
+                                        <i class="fab fa-cc-mastercard"></i>
+                                        <i class="fab fa-cc-amex"></i>
+                                    </small>
+                                </label>
+                            </div>
+                            
+                            <!-- Digital Wallets -->
+                            <div class="form-check" style="padding: var(--space-md); border: 2px solid var(--border-color); border-radius: var(--border-radius); margin-bottom: var(--space-sm);">
+                                <input type="radio" 
+                                       name="payment_method" 
+                                       id="payment_ewallet"
+                                       value="ewallet"
+                                       class="form-check-input">
+                                <label for="payment_ewallet" class="form-check-label" style="display: flex; justify-content: space-between; width: 100%;">
+                                    <span>
+                                        <strong>Digital Wallet</strong>
+                                        <small style="display: block; color: var(--color-text-muted);">
+                                            GoPay, OVO, DANA, ShopeePay
+                                        </small>
+                                    </span>
+                                    <span><i class="fas fa-wallet"></i></span>
+                                </label>
+                            </div>
+                            
+                            <!-- QRIS -->
+                            <div class="form-check" style="padding: var(--space-md); border: 2px solid var(--border-color); border-radius: var(--border-radius); margin-bottom: var(--space-sm);">
+                                <input type="radio" 
+                                       name="payment_method" 
+                                       id="payment_qris"
+                                       value="qris"
+                                       class="form-check-input">
+                                <label for="payment_qris" class="form-check-label" style="display: flex; justify-content: space-between; width: 100%;">
+                                    <span>
+                                        <strong>QRIS</strong>
+                                        <small style="display: block; color: var(--color-text-muted);">
+                                            Scan QRIS with your favorite banking app
+                                        </small>
+                                    </span>
+                                    <span><i class="fas fa-qrcode"></i></span>
+                                </label>
+                            </div>
+                            
+                            <!-- Bank Virtual Account -->
+                            <div class="form-check" style="padding: var(--space-md); border: 2px solid var(--border-color); border-radius: var(--border-radius); margin-bottom: var(--space-sm);">
+                                <input type="radio" 
+                                       name="payment_method" 
+                                       id="payment_va"
+                                       value="virtual_account"
+                                       class="form-check-input">
+                                <label for="payment_va" class="form-check-label" style="display: flex; justify-content: space-between; width: 100%;">
+                                    <span>
+                                        <strong>Bank Virtual Account</strong>
+                                        <small style="display: block; color: var(--color-text-muted);">
+                                            BCA, Mandiri, BRI, CIMB Niaga, Danamon
+                                        </small>
+                                    </span>
+                                    <span><i class="fas fa-university"></i></span>
+                                </label>
+                            </div>
+                            
+                            <!-- Cash on Delivery -->
+                            <div class="form-check" style="padding: var(--space-md); border: 2px solid var(--border-color); border-radius: var(--border-radius);">
+                                <input type="radio" 
+                                       name="payment_method" 
+                                       id="payment_cod"
+                                       value="cod"
+                                       class="form-check-input">
+                                <label for="payment_cod" class="form-check-label">
+                                    <i class="fas fa-money-bill-wave"></i> Cash on Delivery (COD)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Order Notes -->
+                    <div class="card" style="padding: var(--space-xl);">
+                        <h3 style="margin-bottom: var(--space-lg);">
+                            <i class="fas fa-sticky-note"></i> Order Notes (Optional)
+                        </h3>
+                        
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <textarea name="customer_notes" 
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Any special instructions for your order...">{{ form.customer_notes.data or '' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order Summary -->
+                <div class="cart-summary">
+                    <h3>Order Summary</h3>
+                    
+                    <!-- Items list -->
+                    <div style="margin-bottom: var(--space-lg);">
+                        {% for item in cart.items %}
+                        <div style="display: flex; gap: var(--space-md); padding: var(--space-sm) 0; border-bottom: 1px solid var(--border-color);">
+                            <div style="width: 50px; height: 50px; background: var(--color-bg); border-radius: var(--border-radius-sm); overflow: hidden;">
+                                {% if item.part.main_image and item.part.main_image != 'default_part.png' %}
+                                    {% if item.part.main_image.startswith('http://') or item.part.main_image.startswith('https://') %}
+                                        <img src="{{ item.part.main_image }}" 
+                                             alt="{{ item.part.name }}"
+                                             style="width: 100%; height: 100%; object-fit: cover;">
+                                    {% else %}
+                                        <img src="{{ url_for('static', filename='uploads/' + item.part.main_image) }}" 
+                                             alt="{{ item.part.name }}"
+                                             style="width: 100%; height: 100%; object-fit: cover;">
+                                    {% endif %}
+                                {% else %}
+                                    <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-cog" style="color: #ccc;"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div style="flex: 1;">
+                                <p style="margin: 0; font-size: var(--font-size-sm);">{{ item.part.name|truncate(30) }}</p>
+                                <p style="margin: 0; color: var(--color-text-muted); font-size: var(--font-size-xs);">Qty: {{ item.quantity }}</p>
+                            </div>
+                            <span style="font-weight: 500;">{{ item.total_price|idr }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>{{ cart.total|idr }}</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span id="shippingCost">Rp 25.000</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Tax (11% VAT)</span>
+                        <span>{{ (cart.total * 0.11)|idr }}</span>
+                    </div>
+                    
+                    <div class="summary-row total">
+                        <span>Total</span>
+                        <span id="totalAmount">{{ (cart.total + 25000 + cart.total * 0.11)|idr }}</span>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-accent btn-lg btn-block" style="margin-top: var(--space-lg);">
+                        <i class="fas fa-check"></i> Place Order
+                    </button>
+                    
+                    <a href="{{ url_for('cart') }}" class="btn btn-ghost btn-block" style="margin-top: var(--space-sm);">
+                        <i class="fas fa-arrow-left"></i> Back to Cart
+                    </a>
+                    
+                    <p style="margin-top: var(--space-lg); font-size: var(--font-size-xs); color: var(--color-text-muted); text-align: center;">
+                        By placing your order, you agree to our <a href="{{ url_for('terms') }}">Terms of Service</a>
+                    </p>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Update shipping cost and total when shipping method changes (IDR)
+const shippingRadios = document.querySelectorAll('input[name="shipping_method"]');
+const shippingCostEl = document.getElementById('shippingCost');
+const totalEl = document.getElementById('totalAmount');
+const subtotal = {{ cart.total }};
+const tax = subtotal * 0.11;
+
+const shippingCosts = {
+    standard: 25000,
+    express: 75000,
+    overnight: 150000
+};
+
+function formatIDR(amount) {
+    return 'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(amount);
+}
+
+shippingRadios.forEach(radio => {
+    radio.addEventListener('change', function() {
+        const cost = shippingCosts[this.value];
+        shippingCostEl.textContent = formatIDR(cost);
+        totalEl.textContent = formatIDR(subtotal + cost + tax);
+    });
+});
+</script>
+{% endblock %}

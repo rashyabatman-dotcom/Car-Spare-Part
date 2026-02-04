@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Add' if is_new else 'Edit' }} Model - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container" style="max-width: 600px;">
+        <div class="dashboard-header">
+            <h1>{{ 'Add New' if is_new else 'Edit' }} Car Model</h1>
+            <p class="text-muted">{{ 'Create a new car model' if is_new else 'Update model details' }}</p>
+        </div>
+        
+        <div class="card" style="padding: var(--space-xl);">
+            <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="form-group">
+                    <label for="brand_id" class="form-label">Brand *</label>
+                    {{ form.brand_id(class="form-control") }}
+                    {% if form.brand_id.errors %}
+                        {% for error in form.brand_id.errors %}
+                        <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="name" class="form-label">Model Name *</label>
+                    {{ form.name(class="form-control", placeholder="e.g., Camry") }}
+                    {% if form.name.errors %}
+                        {% for error in form.name.errors %}
+                        <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="code" class="form-label">Model Code</label>
+                    {{ form.code(class="form-control", placeholder="e.g., XV70") }}
+                    <small class="text-muted">Optional internal code or chassis code</small>
+                    {% if form.code.errors %}
+                        {% for error in form.code.errors %}
+                        <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                    <div class="form-group">
+                        <label for="year_start" class="form-label">Start Year *</label>
+                        {{ form.year_start(class="form-control", placeholder="e.g., 2018") }}
+                        {% if form.year_start.errors %}
+                            {% for error in form.year_start.errors %}
+                            <span class="form-error">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="year_end" class="form-label">End Year</label>
+                        {{ form.year_end(class="form-control", placeholder="Leave empty if current") }}
+                        {% if form.year_end.errors %}
+                            {% for error in form.year_end.errors %}
+                            <span class="form-error">{{ error }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="engine_types" class="form-label">Engine Types</label>
+                    {{ form.engine_types(class="form-control", placeholder="e.g., 2.5L I4, 3.5L V6, Hybrid") }}
+                    <small class="text-muted">Comma-separated list of available engines</small>
+                    {% if form.engine_types.errors %}
+                        {% for error in form.engine_types.errors %}
+                        <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.is_active() }}
+                        <span>Active</span>
+                    </label>
+                </div>
+                
+                <div style="display: flex; gap: var(--space-md); margin-top: var(--space-xl);">
+                    {{ form.submit(class="btn btn-primary") }}
+                    <a href="{{ url_for('admin_models') }}" class="btn btn-ghost">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

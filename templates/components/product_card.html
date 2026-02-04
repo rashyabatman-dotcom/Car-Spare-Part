@@ -1,0 +1,139 @@
+{#
+============================================================
+PRODUCT CARD COMPONENT
+============================================================
+
+Reusable component for displaying a spare part in grid/list view.
+Expects a 'part' variable to be passed.
+
+Usage: {% include 'components/product_card.html' %}
+
+The part object should have:
+- id, name, price, original_price
+- main_image, condition
+- seller (relationship)
+- category (relationship)
+- compatible_models (relationship)
+============================================================
+#}
+
+<div class="product-card">
+    <!-- Product image with badges -->
+    <div class="product-card-image">
+        <a href="{{ url_for('part_detail', part_id=part.id) }}">
+            {% if part.main_image and part.main_image != 'default_part.png' %}
+                {% if part.main_image.startswith('http://') or part.main_image.startswith('https://') %}
+                    <img src="{{ part.main_image }}" 
+                         alt="{{ part.name }}"
+                         loading="lazy">
+                {% else %}
+                    <img src="{{ url_for('static', filename='uploads/' + part.main_image) }}" 
+                         alt="{{ part.name }}"
+                         loading="lazy">
+                {% endif %}
+            {% else %}
+                <!-- Placeholder image -->
+                <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);">
+                    <i class="fas fa-cog" style="font-size: 4rem; color: #ccc;"></i>
+                </div>
+            {% endif %}
+        </a>
+        
+        <!-- Badges -->
+        <div class="product-card-badges">
+            {% if part.is_on_sale %}
+                <span class="badge badge-accent">-{{ part.discount_percentage }}%</span>
+            {% endif %}
+            
+            {% if part.is_featured %}
+                <span class="badge badge-primary">Featured</span>
+            {% endif %}
+            
+            {% if part.condition == 'new' %}
+                <span class="badge badge-success">New</span>
+            {% elif part.condition == 'refurbished' %}
+                <span class="badge badge-info">Refurbished</span>
+            {% endif %}
+        </div>
+        
+        <!-- Wishlist button -->
+        {% if current_user.is_authenticated %}
+        <div class="product-card-wishlist">
+            <form action="{{ url_for('add_to_wishlist', part_id=part.id) }}" method="POST" style="display: inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="wishlist-toggle" title="Add to Wishlist">
+                    {% if part in current_user.wishlisted_parts %}
+                        <i class="fas fa-heart" style="color: #ef4444;"></i>
+                    {% else %}
+                        <i class="far fa-heart"></i>
+                    {% endif %}
+                </button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Product details -->
+    <div class="product-card-body">
+        <!-- Category -->
+        {% if part.category %}
+        <div class="product-card-category">
+            {{ part.category.name }}
+        </div>
+        {% endif %}
+        
+        <!-- Title -->
+        <h3 class="product-card-title">
+            <a href="{{ url_for('part_detail', part_id=part.id) }}">
+                {{ part.name }}
+            </a>
+        </h3>
+        
+        <!-- Compatibility -->
+        {% if part.compatible_models.count() > 0 %}
+        <div class="product-card-compatibility">
+            <i class="fas fa-car"></i>
+            {% set first_model = part.compatible_models.first() %}
+            {{ first_model.brand.name }} {{ first_model.name }}
+            {% if part.compatible_models.count() > 1 %}
+                +{{ part.compatible_models.count() - 1 }} more
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Price -->
+        <div class="product-card-price">
+            <span class="current">{{ part.price|idr }}</span>
+            {% if part.original_price and part.original_price > part.price %}
+                <span class="original">{{ part.original_price|idr }}</span>
+            {% endif %}
+        </div>
+        
+        <!-- Seller info -->
+        {% if part.seller %}
+        <div class="product-card-seller">
+            <i class="fas fa-store"></i>
+            <span>{{ part.seller.business_name }}</span>
+            {% if part.seller.is_verified %}
+                <i class="fas fa-check-circle verified" title="Verified Seller"></i>
+            {% endif %}
+            {% if part.seller.average_rating > 0 %}
+                <span style="margin-left: auto; color: var(--color-warning);">
+                    <i class="fas fa-star"></i> {{ "%.1f"|format(part.seller.average_rating) }}
+                </span>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <!-- Stock status -->
+        {% if part.stock_quantity <= 0 %}
+            <p class="text-muted" style="margin-top: var(--space-sm); font-size: var(--font-size-sm);">
+                <i class="fas fa-times-circle" style="color: var(--color-danger);"></i> Out of Stock
+            </p>
+        {% elif part.stock_quantity <= 5 %}
+            <p class="text-muted" style="margin-top: var(--space-sm); font-size: var(--font-size-sm);">
+                <i class="fas fa-exclamation-circle" style="color: var(--color-warning);"></i> Only {{ part.stock_quantity }} left
+            </p>
+        {% endif %}
+    </div>
+</div>

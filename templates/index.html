@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+
+{#
+============================================================
+HOMEPAGE TEMPLATE
+============================================================
+
+This is the main landing page of the application.
+It showcases:
+- Hero section with search
+- Featured categories
+- Featured products
+- Popular products
+- Top sellers
+
+Template inheritance:
+- extends 'base.html': Uses the base template structure
+- block content: Replaces the content section of base.html
+============================================================
+#}
+
+{% block title %}{{ app_name }} - Quality Car Spare Parts{% endblock %}
+
+{% block content %}
+<!-- 
+============================================================
+HERO SECTION
+============================================================
+The main banner that users see first. Contains:
+- Headline and description
+- Call-to-action buttons
+-->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Quality Car Parts<br>That Keep You Moving</h1>
+                <p>We source precision automotive components from trusted, verified sellers. Find rare parts for classic
+                    and vintage cars with confidence.</p>
+                <div class="hero-buttons">
+                    <a href="{{ url_for('search') }}" class="btn btn-accent btn-lg">
+                        <i class="fas fa-search"></i> Shop Now
+                    </a>
+                    <a href="{{ url_for('about') }}" class="btn btn-outline btn-lg"
+                        style="border-color: white; color: white;">
+                        Learn More
+                    </a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <!-- Placeholder for hero image -->
+                <svg width="400" height="300" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="300" rx="20" fill="rgba(255,255,255,0.1)" />
+                    <path d="M200 80 L320 180 L280 180 L280 220 L120 220 L120 180 L80 180 Z"
+                        fill="rgba(255,255,255,0.3)" stroke="rgba(255,255,255,0.5)" stroke-width="2" />
+                    <circle cx="140" cy="220" r="25" fill="rgba(255,255,255,0.3)" stroke="rgba(255,255,255,0.5)"
+                        stroke-width="2" />
+                    <circle cx="260" cy="220" r="25" fill="rgba(255,255,255,0.3)" stroke="rgba(255,255,255,0.5)"
+                        stroke-width="2" />
+                    <text x="200" y="270" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="14">Find Your
+                        Part</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 
+============================================================
+QUICK SEARCH SECTION
+============================================================
+Smart search bar with common filters
+-->
+<section class="quick-search"
+    style="background: var(--color-surface); padding: var(--space-xl) 0; margin-top: -40px; position: relative; z-index: 10;">
+    <div class="container">
+        <form action="{{ url_for('search') }}" method="GET" class="card" style="padding: var(--space-lg);">
+            <div
+                style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap: var(--space-md); align-items: end;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" style="font-size: var(--font-size-sm);">Search Parts</label>
+                    <input type="text" name="keywords" class="form-control" placeholder="Part name or number...">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" style="font-size: var(--font-size-sm);">Car Brand</label>
+                    <select name="car_brand" class="form-control" id="car_brand">
+                        <option value="">All Brands</option>
+                        {% for brand in car_brands %}
+                        <option value="{{ brand.id }}">{{ brand.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" style="font-size: var(--font-size-sm);">Car Model</label>
+                    <select name="car_model" class="form-control" id="car_model">
+                        <option value="">All Models</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="form-label" style="font-size: var(--font-size-sm);">Category</label>
+                    <select name="category" class="form-control">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="height: 48px;">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- 
+============================================================
+CATEGORIES SECTION
+============================================================
+Displays main part categories with icons
+-->
+<section class="categories-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Browse by Category</h2>
+            <p>Find parts organized by type for easy navigation</p>
+        </div>
+
+        <div class="category-cards">
+            {% if main_categories %}
+            {% for category in main_categories[:8] %}
+            <a href="{{ url_for('category', slug=category.slug) }}" class="category-card">
+                <i class="fas fa-cog"></i>
+                <h4>{{ category.name }}</h4>
+                <p>{{ category.description[:50] }}...</p>
+            </a>
+            {% endfor %}
+            {% else %}
+            <!-- Default categories if none exist -->
+            <a href="{{ url_for('search', category='engine') }}" class="category-card">
+                <i class="fas fa-cogs"></i>
+                <h4>Engine Parts</h4>
+                <p>Motors, gaskets, valves & more</p>
+            </a>
+            <a href="{{ url_for('search', category='brakes') }}" class="category-card">
+                <i class="fas fa-compact-disc"></i>
+                <h4>Brakes</h4>
+                <p>Discs, pads, calipers & rotors</p>
+            </a>
+            <a href="{{ url_for('search', category='suspension') }}" class="category-card">
+                <i class="fas fa-car-side"></i>
+                <h4>Suspension</h4>
+                <p>Shocks, struts & springs</p>
+            </a>
+            <a href="{{ url_for('search', category='electrical') }}" class="category-card">
+                <i class="fas fa-bolt"></i>
+                <h4>Electrical</h4>
+                <p>Batteries, starters & alternators</p>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- 
+============================================================
+FEATURED PRODUCTS SECTION
+============================================================
+Showcases featured spare parts
+-->
+<section class="products-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Featured Parts</h2>
+            <p>Hand-picked quality parts from verified sellers</p>
+        </div>
+
+        <div class="products-grid">
+            {% if featured_parts %}
+            {% for part in featured_parts %}
+            {% include 'components/product_card.html' %}
+            {% endfor %}
+            {% else %}
+            <!-- Empty state -->
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                <i class="fas fa-box-open"></i>
+                <h3>No Featured Parts Yet</h3>
+                <p>Check back soon for featured listings!</p>
+                <a href="{{ url_for('search') }}" class="btn btn-primary">Browse All Parts</a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if featured_parts %}
+        <div style="text-align: center; margin-top: var(--space-xl);">
+            <a href="{{ url_for('search') }}" class="btn btn-outline">View All Parts</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- 
+============================================================
+POPULAR PRODUCTS SECTION
+============================================================
+Shows most viewed parts
+-->
+{% if popular_parts %}
+<section style="padding: var(--space-3xl) 0;">
+    <div class="container">
+        <div class="section-header">
+            <h2>Popular Parts</h2>
+            <p>Most viewed parts by our customers</p>
+        </div>
+
+        <div class="products-grid">
+            {% for part in popular_parts %}
+            {% include 'components/product_card.html' %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 
+============================================================
+WHY CHOOSE US SECTION
+============================================================
+Features and benefits
+-->
+<section style="background: var(--color-surface); padding: var(--space-3xl) 0;">
+    <div class="container">
+        <div class="section-header">
+            <h2>Why Choose {{ app_name }}?</h2>
+            <p>Your trusted partner for finding quality car spare parts</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-xl);">
+            <div style="text-align: center;">
+                <div
+                    style="width: 80px; height: 80px; background: rgba(13, 79, 79, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-md);">
+                    <i class="fas fa-shield-alt" style="font-size: 2rem; color: var(--color-primary);"></i>
+                </div>
+                <h4>Verified Sellers</h4>
+                <p class="text-muted">All sellers are verified with badges showing their trust level</p>
+            </div>
+
+            <div style="text-align: center;">
+                <div
+                    style="width: 80px; height: 80px; background: rgba(255, 107, 53, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-md);">
+                    <i class="fas fa-search" style="font-size: 2rem; color: var(--color-accent);"></i>
+                </div>
+                <h4>Smart Search</h4>
+                <p class="text-muted">Find parts by brand, model, year, and part number instantly</p>
+            </div>
+
+            <div style="text-align: center;">
+                <div
+                    style="width: 80px; height: 80px; background: rgba(16, 185, 129, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-md);">
+                    <i class="fas fa-truck" style="font-size: 2rem; color: var(--color-success);"></i>
+                </div>
+                <h4>Order Tracking</h4>
+                <p class="text-muted">Track your orders from warehouse to delivery in real-time</p>
+            </div>
+
+            <div style="text-align: center;">
+                <div
+                    style="width: 80px; height: 80px; background: rgba(59, 130, 246, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-md);">
+                    <i class="fas fa-credit-card" style="font-size: 2rem; color: var(--color-info);"></i>
+                </div>
+                <h4>Secure Payment</h4>
+                <p class="text-muted">Multiple payment options including COD for your convenience</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 
+============================================================
+TOP SELLERS SECTION
+============================================================
+Shows verified top-rated sellers
+-->
+{% if top_sellers %}
+<section style="padding: var(--space-3xl) 0;">
+    <div class="container">
+        <div class="section-header">
+            <h2>Top Verified Sellers</h2>
+            <p>Trusted sellers with excellent ratings</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-lg);">
+            {% for seller in top_sellers %}
+            <a href="{{ url_for('seller_profile', seller_id=seller.id) }}" class="card"
+                style="padding: var(--space-lg);">
+                <div style="display: flex; align-items: center; gap: var(--space-md);">
+                    <div
+                        style="width: 60px; height: 60px; background: var(--color-bg); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: var(--font-size-2xl); color: var(--color-primary);">
+                        <i class="fas fa-store"></i>
+                    </div>
+                    <div>
+                        <h4
+                            style="margin-bottom: var(--space-xs); display: flex; align-items: center; gap: var(--space-sm);">
+                            {{ seller.business_name }}
+                            {% if seller.is_verified %}
+                            <i class="fas fa-check-circle" style="color: var(--color-success);"></i>
+                            {% endif %}
+                        </h4>
+                        <div
+                            style="display: flex; align-items: center; gap: var(--space-xs); color: var(--color-warning);">
+                            <i class="fas fa-star"></i>
+                            <span>{{ "%.1f"|format(seller.average_rating) }}</span>
+                            <span class="text-muted">({{ seller.total_reviews }} reviews)</span>
+                        </div>
+                        <p class="text-muted" style="margin: 0; font-size: var(--font-size-sm);">
+                            <i class="fas fa-map-marker-alt"></i> {{ seller.business_city }}, {{ seller.business_country
+                            }}
+                        </p>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div style="text-align: center; margin-top: var(--space-xl);">
+            <a href="{{ url_for('become_seller') }}" class="btn btn-outline">Become a Seller</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 
+============================================================
+CTA SECTION
+============================================================
+Call to action for sellers
+-->
+<section style="background: var(--color-primary-gradient); color: white; padding: var(--space-3xl) 0;">
+    <div class="container" style="text-align: center;">
+        <h2 style="color: white; margin-bottom: var(--space-md);">Have Parts to Sell?</h2>
+        <p style="opacity: 0.9; max-width: 600px; margin: 0 auto var(--space-xl);">
+            Join our community of verified sellers and reach thousands of car enthusiasts looking for quality spare
+            parts.
+        </p>
+        <a href="{{ url_for('become_seller') }}" class="btn btn-accent btn-lg">
+            <i class="fas fa-store"></i> Start Selling Today
+        </a>
+    </div>
+</section>
+{% endblock %}

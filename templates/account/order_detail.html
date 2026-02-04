@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Order {{ order.order_number }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav style="margin-bottom: var(--space-lg); font-size: var(--font-size-sm);">
+            <a href="{{ url_for('account') }}">Dashboard</a>
+            <span style="color: var(--color-text-muted);"> / </span>
+            <a href="{{ url_for('order_history') }}">Orders</a>
+            <span style="color: var(--color-text-muted);"> / </span>
+            <span style="color: var(--color-text-muted);">{{ order.order_number }}</span>
+        </nav>
+        
+        <!-- Order Header -->
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--space-xl);">
+            <div>
+                <h1 style="margin-bottom: var(--space-xs);">Order {{ order.order_number }}</h1>
+                <p class="text-muted" style="margin: 0;">
+                    Placed on {{ order.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                </p>
+            </div>
+            <div style="display: flex; gap: var(--space-md);">
+                {% if order.status == 'delivered' %}
+                    <span class="badge badge-success" style="font-size: var(--font-size-base); padding: var(--space-sm) var(--space-md);">
+                        <i class="fas fa-check-circle"></i> Delivered
+                    </span>
+                {% elif order.status == 'shipped' %}
+                    <span class="badge badge-info" style="font-size: var(--font-size-base); padding: var(--space-sm) var(--space-md);">
+                        <i class="fas fa-truck"></i> Shipped
+                    </span>
+                {% elif order.status == 'processing' %}
+                    <span class="badge badge-warning" style="font-size: var(--font-size-base); padding: var(--space-sm) var(--space-md);">
+                        <i class="fas fa-cog"></i> Processing
+                    </span>
+                {% else %}
+                    <span class="badge badge-outline" style="font-size: var(--font-size-base); padding: var(--space-sm) var(--space-md);">
+                        {{ order.status.title() }}
+                    </span>
+                {% endif %}
+                <button onclick="window.print()" class="btn btn-outline print-order">
+                    <i class="fas fa-print"></i> Print
+                </button>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-xl);">
+            <!-- Main Content -->
+            <div>
+                <!-- Order Items -->
+                <div class="card" style="padding: var(--space-xl); margin-bottom: var(--space-lg);">
+                    <h3 style="margin-bottom: var(--space-lg);">Order Items</h3>
+                    <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+                        {% for item in order.items %}
+                        <div style="display: flex; gap: var(--space-md); padding-bottom: var(--space-md); border-bottom: 1px solid var(--border-color);">
+                            <div style="width: 80px; height: 80px; background: var(--color-bg); border-radius: var(--border-radius); display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-cog" style="font-size: var(--font-size-2xl); color: var(--color-text-muted);"></i>
+                            </div>
+                            <div style="flex: 1;">
+                                <h4 style="margin: 0 0 var(--space-xs);">{{ item.part_name }}</h4>
+                                {% if item.part_number %}
+                                    <p style="margin: 0; color: var(--color-text-muted); font-size: var(--font-size-sm);">
+                                        Part #: {{ item.part_number }}
+                                    </p>
+                                {% endif %}
+                                <p style="margin: var(--space-xs) 0 0; font-size: var(--font-size-sm);">
+                                    Quantity: {{ item.quantity }} × {{ item.unit_price|idr }}
+                                </p>
+                            </div>
+                            <div style="text-align: right;">
+                                <strong style="font-size: var(--font-size-lg);">{{ item.total_price|idr }}</strong>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Order Tracking -->
+                {% if status_history %}
+                <div class="card" style="padding: var(--space-xl);">
+                    <h3 style="margin-bottom: var(--space-lg);">Order Timeline</h3>
+                    <div class="tracking-timeline">
+                        {% for history in status_history %}
+                        <div class="tracking-step completed">
+                            <div class="tracking-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="tracking-content">
+                                <h4>{{ history.status.title() }}</h4>
+                                <p>{{ history.notes or '' }}</p>
+                                <span class="date">{{ history.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Sidebar -->
+            <div>
+                <!-- Order Summary -->
+                <div class="card" style="padding: var(--space-lg); margin-bottom: var(--space-lg);">
+                    <h4 style="margin-bottom: var(--space-md);">Order Summary</h4>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-sm);">
+                        <span>Subtotal</span>
+                        <span>{{ order.subtotal|idr }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-sm);">
+                        <span>Shipping</span>
+                        <span>{{ order.shipping_cost|idr }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-sm);">
+                        <span>Tax</span>
+                        <span>{{ order.tax|idr }}</span>
+                    </div>
+                    {% if order.discount > 0 %}
+                    <div style="display: flex; justify-content: space-between; margin-bottom: var(--space-sm); color: var(--color-success);">
+                        <span>Discount</span>
+                        <span>-{{ order.discount|idr }}</span>
+                    </div>
+                    {% endif %}
+                    <div style="display: flex; justify-content: space-between; padding-top: var(--space-md); border-top: 2px solid var(--border-color); font-weight: 700; font-size: var(--font-size-lg);">
+                        <span>Total</span>
+                        <span>{{ order.total|idr }}</span>
+                    </div>
+                </div>
+                
+                <!-- Shipping Address -->
+                <div class="card" style="padding: var(--space-lg); margin-bottom: var(--space-lg);">
+                    <h4 style="margin-bottom: var(--space-md);">
+                        <i class="fas fa-map-marker-alt"></i> Shipping Address
+                    </h4>
+                    <p style="margin: 0; line-height: var(--line-height-relaxed);">
+                        {{ order.shipping_name }}<br>
+                        {{ order.shipping_address }}<br>
+                        {{ order.shipping_city }}, {{ order.shipping_postal_code }}<br>
+                        {{ order.shipping_country }}<br>
+                        <i class="fas fa-phone"></i> {{ order.shipping_phone }}
+                    </p>
+                </div>
+                
+                <!-- Payment Info -->
+                <div class="card" style="padding: var(--space-lg);">
+                    <h4 style="margin-bottom: var(--space-md);">
+                        <i class="fas fa-credit-card"></i> Payment
+                    </h4>
+                    <p style="margin: 0;">
+                        <strong>Method:</strong> {{ order.payment_method|replace('_', ' ')|title }}<br>
+                        <strong>Status:</strong> 
+                        {% if order.payment_status == 'paid' %}
+                            <span style="color: var(--color-success);">Paid</span>
+                        {% else %}
+                            <span>{{ order.payment_status.title() }}</span>
+                        {% endif %}
+                    </p>
+                    {% if order.tracking_number %}
+                    <div style="margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--border-color);">
+                        <strong>Tracking #:</strong><br>
+                        <code>{{ order.tracking_number }}</code>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

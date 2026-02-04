@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Preferences - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container container-md">
+        <h1 style="margin-bottom: var(--space-xl);">Search Preferences</h1>
+        <p class="text-muted" style="margin-bottom: var(--space-xl);">
+            Set your preferences to help us show you the most relevant parts
+        </p>
+        
+        <div class="card" style="padding: var(--space-xl);">
+            <form method="POST" action="{{ url_for('edit_preferences') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-car"></i> Car Preferences
+                </h3>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                    <div class="form-group">
+                        <label class="form-label">Preferred Car Brand</label>
+                        <select name="preferred_car_brand" class="form-control">
+                            {% for value, label in form.preferred_car_brand.choices %}
+                                <option value="{{ value }}" {{ 'selected' if form.preferred_car_brand.data == value else '' }}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Preferred Engine Type</label>
+                        <input type="text" name="preferred_engine_type" class="form-control" 
+                               value="{{ form.preferred_engine_type.data or '' }}"
+                               placeholder="e.g., 2.0L Turbo">
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                    <div class="form-group">
+                        <label class="form-label">Year From</label>
+                        <input type="number" name="preferred_year_from" class="form-control" 
+                               value="{{ form.preferred_year_from.data or '' }}"
+                               min="1950" max="2026" placeholder="e.g., 2000">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Year To</label>
+                        <input type="number" name="preferred_year_to" class="form-control" 
+                               value="{{ form.preferred_year_to.data or '' }}"
+                               min="1950" max="2026" placeholder="e.g., 2010">
+                    </div>
+                </div>
+                
+                <hr style="margin: var(--space-xl) 0; border: none; border-top: 1px solid var(--border-color);">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-dollar-sign"></i> Budget Preferences (in IDR)
+                </h3>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                    <div class="form-group">
+                        <label class="form-label">Minimum Budget (IDR)</label>
+                        <input type="number" name="budget_min" class="form-control" 
+                               value="{{ form.budget_min.data or '' }}"
+                               min="0" step="10000" placeholder="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Maximum Budget (IDR)</label>
+                        <input type="number" name="budget_max" class="form-control" 
+                               value="{{ form.budget_max.data or '' }}"
+                               min="0" step="10000" placeholder="10000000">
+                    </div>
+                </div>
+                
+                <hr style="margin: var(--space-xl) 0; border: none; border-top: 1px solid var(--border-color);">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-truck"></i> Seller & Delivery Preferences
+                </h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Seller Location</label>
+                    <select name="seller_location_preference" class="form-control">
+                        <option value="any" {{ 'selected' if form.seller_location_preference.data == 'any' else '' }}>Any Location</option>
+                        <option value="local" {{ 'selected' if form.seller_location_preference.data == 'local' else '' }}>Local Sellers Only</option>
+                        <option value="abroad" {{ 'selected' if form.seller_location_preference.data == 'abroad' else '' }}>International Sellers</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Delivery Preference</label>
+                    <select name="delivery_preference" class="form-control">
+                        <option value="standard" {{ 'selected' if form.delivery_preference.data == 'standard' else '' }}>Standard Shipping</option>
+                        <option value="express" {{ 'selected' if form.delivery_preference.data == 'express' else '' }}>Express Shipping</option>
+                        <option value="overnight" {{ 'selected' if form.delivery_preference.data == 'overnight' else '' }}>Overnight Delivery</option>
+                    </select>
+                </div>
+                
+                <div class="form-check">
+                    <input type="checkbox" name="cash_on_delivery" id="cash_on_delivery" class="form-check-input"
+                           {{ 'checked' if form.cash_on_delivery.data else '' }}>
+                    <label for="cash_on_delivery" class="form-check-label">
+                        Prefer Cash on Delivery (COD) option
+                    </label>
+                </div>
+                
+                <hr style="margin: var(--space-xl) 0; border: none; border-top: 1px solid var(--border-color);">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-bell"></i> Notifications
+                </h3>
+                
+                <div class="form-check">
+                    <input type="checkbox" name="email_notifications" id="email_notifications" class="form-check-input"
+                           {{ 'checked' if form.email_notifications.data else '' }}>
+                    <label for="email_notifications" class="form-check-label">
+                        Receive email notifications about orders and updates
+                    </label>
+                </div>
+                
+                <div class="form-check">
+                    <input type="checkbox" name="price_drop_alerts" id="price_drop_alerts" class="form-check-input"
+                           {{ 'checked' if form.price_drop_alerts.data else '' }}>
+                    <label for="price_drop_alerts" class="form-check-label">
+                        Alert me when prices drop on wishlisted items
+                    </label>
+                </div>
+                
+                <div style="display: flex; gap: var(--space-md); margin-top: var(--space-xl);">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Preferences
+                    </button>
+                    <a href="{{ url_for('account') }}" class="btn btn-ghost">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

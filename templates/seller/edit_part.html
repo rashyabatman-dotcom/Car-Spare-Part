@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Add New Part' if is_new else 'Edit Part' }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container container-lg">
+        <h1 style="margin-bottom: var(--space-xl);">
+            {{ 'Add New Part' if is_new else 'Edit Part' }}
+        </h1>
+        
+        <div class="card" style="padding: var(--space-xl);">
+            <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-info-circle"></i> Basic Information
+                </h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Part Name <span class="required">*</span></label>
+                    <input type="text" name="name" class="form-control" 
+                           value="{{ form.name.data or '' }}" required
+                           placeholder="e.g., BMW E46 Headlight Assembly">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                    <div class="form-group">
+                        <label class="form-label">Part Number</label>
+                        <input type="text" name="part_number" class="form-control" 
+                               value="{{ form.part_number.data or '' }}"
+                               placeholder="OEM or aftermarket number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select name="category_id" class="form-control">
+                            {% for value, label in form.category_id.choices %}
+                                <option value="{{ value }}" {{ 'selected' if form.category_id.data == value else '' }}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control" rows="4"
+                              placeholder="Describe the part in detail...">{{ form.description.data or '' }}</textarea>
+                </div>
+                
+                <hr style="margin: var(--space-xl) 0; border: none; border-top: 1px solid var(--border-color);">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-dollar-sign"></i> Pricing & Stock
+                </h3>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-md);">
+                    <div class="form-group">
+                        <label class="form-label">Price (IDR) <span class="required">*</span></label>
+                        <input type="number" name="price" class="form-control" 
+                               value="{{ form.price.data or '' }}" required
+                               min="0" step="1000" placeholder="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Original Price (IDR, for discount)</label>
+                        <input type="number" name="original_price" class="form-control" 
+                               value="{{ form.original_price.data or '' }}"
+                               min="0" step="1000" placeholder="Leave empty if no discount">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Stock Quantity <span class="required">*</span></label>
+                        <input type="number" name="stock_quantity" class="form-control" 
+                               value="{{ form.stock_quantity.data or 0 }}" required
+                               min="0" placeholder="0">
+                    </div>
+                </div>
+                
+                <hr style="margin: var(--space-xl) 0; border: none; border-top: 1px solid var(--border-color);">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-check-circle"></i> Condition
+                </h3>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                    <div class="form-group">
+                        <label class="form-label">Condition <span class="required">*</span></label>
+                        <select name="condition" class="form-control" required>
+                            <option value="new" {{ 'selected' if form.condition.data == 'new' else '' }}>New</option>
+                            <option value="used_excellent" {{ 'selected' if form.condition.data == 'used_excellent' else '' }}>Used - Excellent</option>
+                            <option value="used_good" {{ 'selected' if form.condition.data == 'used_good' else '' }}>Used - Good</option>
+                            <option value="used_fair" {{ 'selected' if form.condition.data == 'used_fair' else '' }}>Used - Fair</option>
+                            <option value="refurbished" {{ 'selected' if form.condition.data == 'refurbished' else '' }}>Refurbished</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Manufacturer</label>
+                        <input type="text" name="manufacturer" class="form-control" 
+                               value="{{ form.manufacturer.data or '' }}"
+                               placeholder="OEM or aftermarket brand">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Condition Details</label>
+                    <textarea name="condition_description" class="form-control" rows="2"
+                              placeholder="Describe the condition (any wear, damage, etc.)">{{ form.condition_description.data or '' }}</textarea>
+                </div>
+                
+                <hr style="margin: var(--space-xl) 0; border: none; border-top: 1px solid var(--border-color);">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-image"></i> Images
+                </h3>
+                
+                <div class="form-group">
+                    <label class="form-label">Main Image</label>
+                    <input type="file" name="main_image" class="form-control" accept="image/*">
+                    <p class="form-hint">JPG, PNG, GIF, or WebP. Max 16MB.</p>
+                </div>
+                
+                <hr style="margin: var(--space-xl) 0; border: none; border-top: 1px solid var(--border-color);">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-ruler"></i> Specifications
+                </h3>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-md);">
+                    <div class="form-group">
+                        <label class="form-label">Weight (kg)</label>
+                        <input type="number" name="weight" class="form-control" 
+                               value="{{ form.weight.data or '' }}"
+                               min="0" step="0.01" placeholder="0.00">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Dimensions (L x W x H cm)</label>
+                        <input type="text" name="dimensions" class="form-control" 
+                               value="{{ form.dimensions.data or '' }}"
+                               placeholder="30 x 20 x 15">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Material</label>
+                        <input type="text" name="material" class="form-control" 
+                               value="{{ form.material.data or '' }}"
+                               placeholder="e.g., Steel, Aluminum">
+                    </div>
+                </div>
+                
+                <hr style="margin: var(--space-xl) 0; border: none; border-top: 1px solid var(--border-color);">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-truck"></i> Shipping
+                </h3>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+                    <div class="form-group">
+                        <label class="form-label">Ships From</label>
+                        <input type="text" name="shipping_from" class="form-control" 
+                               value="{{ form.shipping_from.data or '' }}"
+                               placeholder="City, Country">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Estimated Delivery (days)</label>
+                        <input type="number" name="estimated_delivery_days" class="form-control" 
+                               value="{{ form.estimated_delivery_days.data or '' }}"
+                               min="1" max="90" placeholder="5-7">
+                    </div>
+                </div>
+                
+                <hr style="margin: var(--space-xl) 0; border: none; border-top: 1px solid var(--border-color);">
+                
+                <h3 style="margin-bottom: var(--space-lg);">
+                    <i class="fas fa-cog"></i> Settings
+                </h3>
+                
+                <div class="form-check">
+                    <input type="checkbox" name="is_available" id="is_available" class="form-check-input"
+                           {{ 'checked' if form.is_available.data else '' }}>
+                    <label for="is_available" class="form-check-label">
+                        Available for purchase
+                    </label>
+                </div>
+                
+                <div class="form-check">
+                    <input type="checkbox" name="is_featured" id="is_featured" class="form-check-input"
+                           {{ 'checked' if form.is_featured.data else '' }}>
+                    <label for="is_featured" class="form-check-label">
+                        Mark as featured (may require approval)
+                    </label>
+                </div>
+                
+                <div style="display: flex; gap: var(--space-md); margin-top: var(--space-xl);">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-save"></i> {{ 'Create Part' if is_new else 'Save Changes' }}
+                    </button>
+                    <a href="{{ url_for('seller_parts') }}" class="btn btn-ghost btn-lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

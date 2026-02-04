@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Add' if is_new else 'Edit' }} Category - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="container" style="max-width: 600px;">
+        <div class="dashboard-header">
+            <h1>{{ 'Add New' if is_new else 'Edit' }} Part Category</h1>
+            <p class="text-muted">{{ 'Create a new part category' if is_new else 'Update category details' }}</p>
+        </div>
+        
+        <div class="card" style="padding: var(--space-xl);">
+            <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="form-group">
+                    <label for="name" class="form-label">Category Name *</label>
+                    {{ form.name(class="form-control", placeholder="e.g., Engine Parts") }}
+                    {% if form.name.errors %}
+                        {% for error in form.name.errors %}
+                        <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="slug" class="form-label">URL Slug *</label>
+                    {{ form.slug(class="form-control", placeholder="e.g., engine-parts") }}
+                    <small class="text-muted">Used in URLs. Only lowercase letters, numbers, and hyphens.</small>
+                    {% if form.slug.errors %}
+                        {% for error in form.slug.errors %}
+                        <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="description" class="form-label">Description</label>
+                    {{ form.description(class="form-control", rows=3, placeholder="Brief description of this category") }}
+                    {% if form.description.errors %}
+                        {% for error in form.description.errors %}
+                        <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="parent_id" class="form-label">Parent Category</label>
+                    {{ form.parent_id(class="form-control") }}
+                    <small class="text-muted">Optional. Select if this is a subcategory.</small>
+                    {% if form.parent_id.errors %}
+                        {% for error in form.parent_id.errors %}
+                        <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="image" class="form-label">Category Image</label>
+                    {{ form.image(class="form-control") }}
+                    <small class="text-muted">Accepted formats: JPG, PNG, GIF</small>
+                    {% if form.image.errors %}
+                        {% for error in form.image.errors %}
+                        <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="display_order" class="form-label">Display Order</label>
+                    {{ form.display_order(class="form-control", placeholder="0") }}
+                    <small class="text-muted">Lower numbers appear first</small>
+                    {% if form.display_order.errors %}
+                        {% for error in form.display_order.errors %}
+                        <span class="form-error">{{ error }}</span>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.is_active() }}
+                        <span>Active</span>
+                    </label>
+                </div>
+                
+                <div style="display: flex; gap: var(--space-md); margin-top: var(--space-xl);">
+                    {{ form.submit(class="btn btn-primary") }}
+                    <a href="{{ url_for('admin_categories') }}" class="btn btn-ghost">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

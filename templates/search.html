@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{#
+============================================================
+SEARCH RESULTS PAGE
+============================================================
+
+Displays search results with:
+- Sidebar filters
+- Product grid
+- Sorting options
+- Pagination
+============================================================
+#}
+
+{% block title %}Search Parts - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <div class="container">
+        <div class="search-layout">
+            <!-- 
+            ============================================================
+            FILTERS SIDEBAR
+            ============================================================
+            -->
+            <aside class="search-filters">
+                <h3><i class="fas fa-filter"></i> Filters</h3>
+                
+                <form action="{{ url_for('search') }}" method="GET" id="filterForm">
+                    <!-- Keywords (hidden, synced with top search) -->
+                    <input type="hidden" name="keywords" value="{{ filters.get('keywords', '') }}">
+                    
+                    <!-- Category Filter -->
+                    <div class="filter-section">
+                        <h4>Category</h4>
+                        <select name="category" class="form-control" onchange="this.form.submit()">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}" {{ 'selected' if filters.get('category')|int == cat.id else '' }}>
+                                    {{ cat.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Car Brand Filter -->
+                    <div class="filter-section">
+                        <h4>Car Brand</h4>
+                        <select name="car_brand" id="car_brand" class="form-control" onchange="this.form.submit()">
+                            <option value="">All Brands</option>
+                            {% for brand in car_brands %}
+                                <option value="{{ brand.id }}" {{ 'selected' if filters.get('car_brand')|int == brand.id else '' }}>
+                                    {{ brand.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Car Model Filter -->
+                    <div class="filter-section">
+                        <h4>Car Model</h4>
+                        <select name="car_model" id="car_model" class="form-control">
+                            <option value="">All Models</option>
+                            <!-- Models loaded dynamically via JavaScript -->
+                        </select>
+                    </div>
+                    
+                    <!-- Price Range -->
+                    <div class="filter-section">
+                        <h4>Price Range</h4>
+                        <div class="price-range">
+                            <input type="number" 
+                                   name="min_price" 
+                                   class="form-control" 
+                                   placeholder="Min"
+                                   value="{{ filters.get('min_price', '') }}"
+                                   min="0"
+                                   step="0.01">
+                            <span>-</span>
+                            <input type="number" 
+                                   name="max_price" 
+                                   class="form-control" 
+                                   placeholder="Max"
+                                   value="{{ filters.get('max_price', '') }}"
+                                   min="0"
+                                   step="0.01">
+                        </div>
+                    </div>
+                    
+                    <!-- Condition Filter -->
+                    <div class="filter-section">
+                        <h4>Condition</h4>
+                        <select name="condition" class="form-control" onchange="this.form.submit()">
+                            <option value="">All Conditions</option>
+                            <option value="new" {{ 'selected' if filters.get('condition') == 'new' else '' }}>New</option>
+                            <option value="used_excellent" {{ 'selected' if filters.get('condition') == 'used_excellent' else '' }}>Used - Excellent</option>
+                            <option value="used_good" {{ 'selected' if filters.get('condition') == 'used_good' else '' }}>Used - Good</option>
+                            <option value="used_fair" {{ 'selected' if filters.get('condition') == 'used_fair' else '' }}>Used - Fair</option>
+                            <option value="refurbished" {{ 'selected' if filters.get('condition') == 'refurbished' else '' }}>Refurbished</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Seller Options -->
+                    <div class="filter-section">
+                        <h4>Seller Options</h4>
+                        <div class="form-check">
+                            <input type="checkbox" 
+                                   name="verified_sellers_only" 
+                                   id="verified_sellers_only"
+                                   class="form-check-input"
+                                   value="1"
+                                   {{ 'checked' if filters.get('verified_sellers_only') else '' }}
+                                   onchange="this.form.submit()">
+                            <label for="verified_sellers_only" class="form-check-label">
+                                <i class="fas fa-check-circle" style="color: var(--color-success);"></i>
+                                Verified Sellers Only
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" 
+                                   name="local_sellers_only" 
+                                   id="local_sellers_only"
+                                   class="form-check-input"
+                                   value="1"
+                                   {{ 'checked' if filters.get('local_sellers_only') else '' }}
+                                   onchange="this.form.submit()">
+                            <label for="local_sellers_only" class="form-check-label">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Local Sellers Only
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Apply/Reset buttons -->
+                    <div class="filter-section" style="border-bottom: none;">
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-search"></i> Apply Filters
+                        </button>
+                        <a href="{{ url_for('search') }}" class="btn btn-ghost btn-block" style="margin-top: var(--space-sm);">
+                            <i class="fas fa-times"></i> Clear All
+                        </a>
+                    </div>
+                </form>
+            </aside>
+            
+            <!-- 
+            ============================================================
+            SEARCH RESULTS
+            ============================================================
+            -->
+            <div class="search-results">
+                <!-- Results header -->
+                <div class="search-results-header">
+                    <div>
+                        <h2>
+                            {% if keywords %}
+                                Results for "{{ keywords }}"
+                            {% else %}
+                                All Parts
+                            {% endif %}
+                        </h2>
+                        <p class="results-count">
+                            {{ pagination.total }} parts found
+                        </p>
+                    </div>
+                    
+                    <!-- Sort dropdown -->
+                    <div class="sort-dropdown">
+                        <label for="sort_by">Sort by:</label>
+                        <select name="sort_by" id="sort_by" onchange="updateSort(this.value)">
+                            <option value="relevance" {{ 'selected' if filters.get('sort_by') == 'relevance' else '' }}>Relevance</option>
+                            <option value="price_low" {{ 'selected' if filters.get('sort_by') == 'price_low' else '' }}>Price: Low to High</option>
+                            <option value="price_high" {{ 'selected' if filters.get('sort_by') == 'price_high' else '' }}>Price: High to Low</option>
+                            <option value="newest" {{ 'selected' if filters.get('sort_by') == 'newest' else '' }}>Newest First</option>
+                            <option value="popular" {{ 'selected' if filters.get('sort_by') == 'popular' else '' }}>Most Popular</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Products grid -->
+                {% if parts %}
+                    <div class="products-grid">
+                        {% for part in parts %}
+                            {% include 'components/product_card.html' %}
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if pagination.pages > 1 %}
+                    <nav class="pagination">
+                        {% if pagination.has_prev %}
+                            <a href="{{ url_for('search', page=pagination.prev_num, **filters) }}">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </a>
+                        {% else %}
+                            <span class="disabled"><i class="fas fa-chevron-left"></i> Previous</span>
+                        {% endif %}
+                        
+                        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                            {% if page_num %}
+                                {% if page_num == pagination.page %}
+                                    <span class="active">{{ page_num }}</span>
+                                {% else %}
+                                    <a href="{{ url_for('search', page=page_num, **filters) }}">{{ page_num }}</a>
+                                {% endif %}
+                            {% else %}
+                                <span>...</span>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if pagination.has_next %}
+                            <a href="{{ url_for('search', page=pagination.next_num, **filters) }}">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </a>
+                        {% else %}
+                            <span class="disabled">Next <i class="fas fa-chevron-right"></i></span>
+                        {% endif %}
+                    </nav>
+                    {% endif %}
+                {% else %}
+                    <!-- Empty state -->
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <h3>No Parts Found</h3>
+                        <p>Try adjusting your search or filters to find what you're looking for.</p>
+                        <a href="{{ url_for('search') }}" class="btn btn-primary">Clear Filters</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Update sort without losing other filters
+function updateSort(value) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('sort_by', value);
+    window.location.href = url.toString();
+}
+</script>
+{% endblock %}

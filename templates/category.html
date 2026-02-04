@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{#
+============================================================
+CATEGORY PAGE
+============================================================
+
+Displays all parts in a specific category
+============================================================
+#}
+
+{% block title %}{{ category.name }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div style="padding: var(--space-xl) 0;">
+    <div class="container">
+        <!-- Category Header -->
+        <div style="margin-bottom: var(--space-2xl);">
+            <nav style="margin-bottom: var(--space-md); font-size: var(--font-size-sm);">
+                <a href="{{ url_for('index') }}">Home</a>
+                <span style="color: var(--color-text-muted);"> / </span>
+                <span style="color: var(--color-text-muted);">{{ category.name }}</span>
+            </nav>
+            
+            <h1>{{ category.name }}</h1>
+            {% if category.description %}
+                <p class="text-muted" style="max-width: 600px;">{{ category.description }}</p>
+            {% endif %}
+        </div>
+        
+        <!-- Subcategories (if any) -->
+        {% if category.subcategories.count() > 0 %}
+        <div style="margin-bottom: var(--space-2xl);">
+            <h3 style="margin-bottom: var(--space-md);">Subcategories</h3>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+                {% for subcat in category.subcategories %}
+                    <a href="{{ url_for('category', slug=subcat.slug) }}" class="btn btn-outline">
+                        {{ subcat.name }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Results Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg);">
+            <p class="text-muted" style="margin: 0;">{{ pagination.total }} parts found</p>
+            
+            <div class="sort-dropdown">
+                <label for="sort_by">Sort by:</label>
+                <select id="sort_by" onchange="updateSort(this.value)">
+                    <option value="newest" {{ 'selected' if request.args.get('sort_by') == 'newest' else '' }}>Newest</option>
+                    <option value="price_low" {{ 'selected' if request.args.get('sort_by') == 'price_low' else '' }}>Price: Low to High</option>
+                    <option value="price_high" {{ 'selected' if request.args.get('sort_by') == 'price_high' else '' }}>Price: High to Low</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- Products Grid -->
+        {% if parts %}
+        <div class="products-grid">
+            {% for part in parts %}
+                {% include 'components/product_card.html' %}
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if pagination.pages > 1 %}
+        <nav class="pagination">
+            {% if pagination.has_prev %}
+                <a href="{{ url_for('category', slug=category.slug, page=pagination.prev_num) }}">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </a>
+            {% else %}
+                <span class="disabled"><i class="fas fa-chevron-left"></i> Previous</span>
+            {% endif %}
+            
+            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if page_num == pagination.page %}
+                        <span class="active">{{ page_num }}</span>
+                    {% else %}
+                        <a href="{{ url_for('category', slug=category.slug, page=page_num) }}">{{ page_num }}</a>
+                    {% endif %}
+                {% else %}
+                    <span>...</span>
+                {% endif %}
+            {% endfor %}
+            
+            {% if pagination.has_next %}
+                <a href="{{ url_for('category', slug=category.slug, page=pagination.next_num) }}">
+                    Next <i class="fas fa-chevron-right"></i>
+                </a>
+            {% else %}
+                <span class="disabled">Next <i class="fas fa-chevron-right"></i></span>
+            {% endif %}
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="empty-state" style="background: var(--color-surface); border-radius: var(--border-radius-lg);">
+            <i class="fas fa-box-open"></i>
+            <h3>No Parts in This Category</h3>
+            <p>Check back soon for new listings!</p>
+            <a href="{{ url_for('search') }}" class="btn btn-primary">Browse All Parts</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateSort(value) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('sort_by', value);
+    window.location.href = url.toString();
+}
+</script>
+{% endblock %}
